@@ -87,6 +87,20 @@ details{margin:6px 4px 0;font-size:15px}
 summary{color:var(--acc);cursor:pointer;padding:6px 0;font-size:14px}
 details ol{margin:4px 0 6px;padding-left:22px}details li{display:list-item;border:0;padding:3px 0}
 .pri{font-size:11px;font-weight:700;color:var(--acc);border:1px solid var(--acc);border-radius:6px;padding:0 5px;margin-left:4px;vertical-align:1px;text-transform:uppercase;letter-spacing:.03em}
+.rt{list-style:none;padding:0!important;margin:4px 0 8px!important;counter-reset:rt}
+.rt li{display:block!important;padding:0!important;border-top:1px solid var(--line)!important}
+.rth{display:flex;align-items:center;gap:8px}
+.rck{flex:none;width:30px;height:30px;border-radius:8px;border:2px solid var(--line);background:none;color:transparent;font-size:16px;font-weight:700;padding:0}
+.rck[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.rtn{flex:1;display:flex;align-items:center;gap:6px;text-align:left;font:inherit;font-size:15px;color:var(--fg);background:none;border:0;padding:10px 0;min-width:0}
+.rtn span{flex:1}.rtn small{color:var(--mut);font-size:13px}.rtn i{font-style:normal;color:var(--mut);font-size:12px;transition:transform .15s}
+.rtn[aria-expanded=true] i{transform:rotate(90deg)}
+.rt li.dn .rtn span{color:var(--mut);text-decoration:line-through;text-decoration-color:var(--line)}
+.rtp{display:flex;gap:12px;align-items:flex-start;padding:2px 0 12px 38px}
+.rtp svg{flex:none;width:120px;height:66px;background:var(--bg);border-radius:10px;color:var(--fg)}
+.rtp ul{margin:0;padding-left:16px;font-size:13.5px;color:var(--mut)}.rtp ul li{display:list-item!important;border:0!important;padding:1px 0!important}
+.rtp a{display:inline-block;margin-top:6px;color:var(--acc);font-weight:600;font-size:14px;text-decoration:none}
+.rpr{font-size:12.5px;color:var(--mut);margin:2px 0 0}
 .sgrid{display:grid;grid-template-columns:34px repeat(7,1fr);gap:6px 4px;align-items:center;text-align:center;font-size:12px;color:var(--mut)}
 .sgrid .today{color:var(--fg);font-weight:700}
 .sd{width:30px;height:30px;margin:auto;border-radius:50%;border:2px solid var(--line);background:none;padding:0}
@@ -198,28 +212,10 @@ nav button{font-size:10.5px}
 <section id="stretch">
 <div class="sub" id="sday"></div>
 <button class="tog" data-sw="morning_done"><span class="ck">✓</span><span><b>Morning</b><small>Dynamic · ~10 min</small></span><span class="sk"></span></button>
-<details><summary>Show morning routine</summary><ol>
-<li>Glute Bridges – 12 reps, 2-sec squeeze</li>
-<li>Cat-Cow – 10 slow reps</li>
-<li>Hip CARs – 5 each direction per side</li>
-<li>Wrist rocks / circles – 20 sec</li>
-<li>Bear Crawl – 2×20 sec, forward + back (knees 1″ off floor, flat back)</li>
-<li>Crab Walk – 2×20 sec (hips up, squeeze glutes)</li>
-<li>Lizard Crawl – 2×4–6 steps (hips low, elbow toward front foot)</li>
-<li>World’s Greatest Stretch – 4 per side, 2-sec pause</li>
-<li>Inchworms – 5 reps (optional)</li>
-<li>Deep Squat Hold – 30–60 sec</li>
-<li>Shoulder CARs – 5 per arm (optional, on tight-shoulder days)</li></ol>
+<details id="rdam"><summary>Show morning routine · tap a step for a picture</summary><ol class="rt" id="rtam"></ol>
 <div class="sub" style="margin:0 0 6px">Easy → hard, floor → standing. Sore wrists: crawl on fists. Leg-day mornings: keep the lizard crawl slow and shallow. Progress by slowing down first, then build to 2×30–40 sec or add 3-sec pauses.</div></details>
 <button class="tog" data-sw="night_done"><span class="ck">✓</span><span><b>Night</b><small>Static · ~12 min</small></span><span class="sk"></span></button>
-<details><summary>Show night routine</summary><ol>
-<li>Doorway Pec Stretch – 30 sec</li>
-<li>Half-Kneeling Hip Flexor – 2×40 sec per side (tuck pelvis, squeeze back glute)<span class="pri">priority</span></li>
-<li>90/90 Hip – 2×40 sec per side<span class="pri">priority</span></li>
-<li>Supine Hamstring (strap) – 2×40 sec per side<span class="pri">priority</span></li>
-<li>Figure-4 Glute – 45 sec per side</li>
-<li>Thread-the-Needle Hold – 30 sec per side</li>
-<li>Child’s Pose + Side Reach – 30 sec per side</li></ol></details>
+<details id="rdpm"><summary>Show night routine · tap a step for a picture</summary><ol class="rt" id="rtpm"></ol></details>
 <h3>Last 7 days <span style="font-weight:400">(tap a dot to fix a day)</span></h3><div class="sgrid" id="sgrid"></div>
 <div class="cards" id="scards"></div>
 <div class="card" style="margin-top:14px"><small style="font-size:14px;line-height:1.45">Intensity ~6/10, never pain; breathe slowly.<br>Short on time? Do the <span class="pri" style="margin:0">priority</span> items only. That still counts as done.</small></div>
@@ -478,13 +474,53 @@ function renderStretch(){
  const grid='<span></span>'+days.map(d=>`<span class="${d===t?'today':''}">${new Date(d+'T12:00').toLocaleDateString([],{weekday:'narrow'})}</span>`).join('')+
   SR.map(([k,,ab])=>`<span>${ab}</span>`+days.map(d=>`<button class="sd${d===t?' today':''}" data-sd="${d}" data-sw="${k}" aria-pressed="${sDone(d,k)}" aria-label="${ab} ${fdate(d)}"></button>`).join('')).join('')+
   '<span>Gym</span>'+days.map(d=>`<button class="sd gym${d===t?' today':''}${skipped(d)&&!gymDay(d)?' skip':''}${!required(d)&&!gymDay(d)?' opt':''}" data-gym="${d}" aria-pressed="${gymDay(d)}" aria-label="Gym ${fdate(d)}: open that day"></button>`).join('');
- $('#sgrid').innerHTML=grid;$('#tgrid').innerHTML=grid;
+ $('#sgrid').innerHTML=grid;$('#tgrid').innerHTML=grid;renderRoutines();
  const g=gymWeek(days);
  $('#scards').innerHTML=SR.map(([k,l])=>{const n=days.filter(d=>sDone(d,k)).length,s=streak(k);return card(l,`${n}/7`,`${n>=5?'Target hit':`${5-n} more for 5/7`} · streak ${s} day${s===1?'':'s'}`,n>=5?'var(--good)':'var(--fg)')}).join('')+
   card('Gym',`${g.n}/${g.target}`,`last 7 days${g.skip?` · ${g.skip} skipped as rest`:''}${g.bonus?` · +${g.bonus} bonus`:''}`,g.n>=g.target?'var(--good)':'var(--fg)');
 }
 // required = plan days of type lift/cardio; skipped-as-rest days lower the target; optional days count as bonus
 function gymWeek(days){const req=days.filter(required),skip=req.filter(d=>skipped(d)&&!gymDay(d)).length;return{n:req.filter(gymDay).length,target:Math.max(0,req.length-skip),skip,bonus:days.filter(d=>!required(d)&&gymDay(d)).length}}
+// ---------- routine steps (checkable, tap for a drawing + cues + video search) ----------
+// f = tiny pose drawing: L body line, H head, X highlighted line, D dashed highlight, C dashed circle, A arrow, P prop (door/strap)
+const RT={am:[
+ {n:'Glute Bridges',d:'12 reps, 2-sec squeeze',q:'glute bridge',c:['Feet flat, heels close to hips','Push through heels, squeeze glutes at the top','Ribs down: don’t arch the low back'],f:'L24,58 52,44 70,40 76,61;L24,58 44,60;H17,56;A52,61 52,49'},
+ {n:'Cat-Cow',d:'10 slow reps',q:'cat cow stretch',c:['Hands under shoulders, knees under hips','Round up fully, then let the belly sink','Move one vertebra at a time, breathe with it'],f:'L30,61 30,40 50,32 70,40 70,61 90,61;D30,40 50,47 70,40;H23,44;A50,24 50,14;A50,52 50,58'},
+ {n:'Hip CARs',d:'5 each direction per side',q:'quadruped hip CARs',c:['On all fours, keep the spine still','Draw the biggest slow circle you can with the knee','Only the hip moves: no rocking'],f:'L30,61 30,40 70,40 70,61 88,61;L70,40 84,30 98,38;H23,37;C84,30,11'},
+ {n:'Wrist rocks / circles',d:'20 sec',q:'wrist warm up quadruped rocks',c:['Hands flat, fingers spread','Rock shoulders forward past the hands, then back','Try fingers forward, sideways and backward'],f:'L36,61 42,40 76,40 76,61 92,61;X30,61 40,61;H35,37;A46,30 58,30;A50,30 38,30'},
+ {n:'Bear Crawl',d:'2×20 sec, forward + back',q:'bear crawl form',c:['Knees an inch off the floor','Back flat: imagine a glass of water on it','Opposite hand and foot move together, small steps'],f:'L30,61 32,42 66,40 68,54 86,61;H25,40;A44,28 22,28'},
+ {n:'Crab Walk',d:'2×20 sec',q:'crab walk exercise form',c:['Hands behind you, fingers pointing back or out','Hips up, squeeze glutes the whole time','Chest open, shoulders away from ears'],f:'L28,61 34,38 64,44 86,36 92,61;H31,30;A64,60 64,50;A50,22 30,22'},
+ {n:'Lizard Crawl',d:'2×4–6 steps',q:'lizard crawl mobility',c:['Hips low, chest close to the floor','Bring the knee up toward the same-side elbow','Slow and controlled; shallow on sore leg days'],f:'L22,61 28,50 36,52 66,52 84,56 102,61;L36,52 50,61;X66,52 46,44 50,61;H28,45;A44,34 22,34'},
+ {n:'World’s Greatest Stretch',d:'4 per side, 2-sec pause',q:'worlds greatest stretch',c:['Long lunge, back knee up or down','Inside hand on the floor, other arm reaches to the ceiling','Eyes follow the top hand; pause 2 sec'],f:'L30,61 34,46 54,48 90,60;L54,48 38,36 26,61;X38,36 42,10;H33,30;A52,12 56,24'},
+ {n:'Inchworms',d:'5 reps',o:1,q:'inchworm exercise',c:['Hinge and walk the hands out to a plank','Keep legs as straight as is comfortable','Walk the feet back toward the hands'],f:'L34,61 40,44 62,24 84,61;H37,48;A28,56 10,56'},
+ {n:'Deep Squat Hold',d:'30–60 sec',q:'deep squat hold mobility',c:['Heels down (a plate under them is fine)','Chest up, elbows push knees out','Relax and breathe; shift side to side'],f:'L56,61 64,46 44,52 52,30;L52,32 66,36 64,30;H55,23;A30,48 30,58'},
+ {n:'Shoulder CARs',d:'5 per arm',o:1,q:'shoulder CARs',c:['Stand tall, brace your core lightly','Slowest, biggest circle the arm can make','Ribs stay down: no leaning'],f:'L56,61 60,38 64,61;L60,38 60,18;L60,18 54,36;X60,18 70,4;H60,11;C60,18,15'}],
+pm:[
+ {n:'Doorway Pec Stretch',d:'30 sec',q:'doorway pec stretch',c:['Forearm on the frame, elbow at shoulder height','Step through until you feel the chest open','No pinching at the front of the shoulder'],f:'P40,4 40,61;L60,61 62,38 68,61;L62,38 58,18;X58,18 44,18 44,6;H57,11;A68,26 80,26'},
+ {n:'Half-Kneeling Hip Flexor',d:'2×40 sec per side',p:1,q:'half kneeling hip flexor stretch',c:['Tuck the pelvis under first','Squeeze the back-leg glute','Then shift forward slightly; torso stays tall'],f:'L30,61 36,44 56,46;X56,46 66,61 86,61;L56,46 54,22;L54,24 62,36 58,44;H54,15;A66,32 54,32'},
+ {n:'90/90 Hip',d:'2×40 sec per side',p:1,q:'90 90 hip stretch',c:['Both knees bent to 90°','Sit tall, then hinge forward over the front shin','Switch sides without using your hands if you can'],f:'L36,60 56,58 76,60 80,48;X36,60 52,62;L56,58 44,36;L44,38 36,58;H40,30;A30,24 22,34'},
+ {n:'Supine Hamstring (strap)',d:'2×40 sec per side',p:1,q:'supine hamstring stretch strap',c:['Lie flat, strap around the foot','Keep the knee mostly straight','Other leg stays long on the floor'],f:'L24,58 52,58 92,60;X52,58 60,14;L26,57 36,42;P36,42 60,14;H16,56'},
+ {n:'Figure-4 Glute',d:'45 sec per side',q:'figure 4 glute stretch supine',c:['Ankle crossed over the opposite knee','Pull the bottom thigh toward the chest','Press the top knee gently away'],f:'L24,58 52,58 62,36 80,46;X52,58 70,50 62,36;L26,57 54,44;H16,56'},
+ {n:'Thread-the-Needle Hold',d:'30 sec per side',q:'thread the needle stretch',c:['From all fours, slide one arm under your body','Rest the shoulder and side of head down','Hips stay over the knees'],f:'L70,40 70,61 88,61;L70,40 38,54;X38,55 10,60;L44,52 52,61;H30,57'},
+ {n:'Child’s Pose + Side Reach',d:'30 sec per side',q:'childs pose side stretch',c:['Sit hips back onto heels','Walk both hands to one side','Breathe into the opposite ribs'],f:'L86,61 62,61 78,50 46,54;X46,54 16,58;H40,58;A20,46 10,40'}]};
+function fig(s){let g='<line x1="4" x2="116" y1="62" y2="62" stroke="var(--line)" stroke-width="2"/>';
+ for(const c of s.split(';')){const t=c[0],v=c.slice(1);
+  if(t==='H'){const[x,y]=v.split(',');g+=`<circle cx="${x}" cy="${y}" r="5.5" fill="currentColor"/>`;continue}
+  if(t==='C'){const[x,y,r]=v.split(',');g+=`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="var(--acc)" stroke-width="2" stroke-dasharray="4 3"/>`;continue}
+  if(t==='A'){const[x1,y1,x2,y2]=v.split(/[ ,]/).map(Number),a=Math.atan2(y2-y1,x2-x1),h=(d)=>`${(x2-5*Math.cos(a+d)).toFixed(1)},${(y2-5*Math.sin(a+d)).toFixed(1)}`;
+   g+=`<polyline points="${x1},${y1} ${x2},${y2}" fill="none" stroke="var(--acc)" stroke-width="2"/><polygon points="${x2},${y2} ${h(.5)} ${h(-.5)}" fill="var(--acc)"/>`;continue}
+  const st={L:'stroke="currentColor" stroke-width="4"',X:'stroke="var(--acc)" stroke-width="4"',D:'stroke="var(--acc)" stroke-width="2.5" stroke-dasharray="4 3"',P:'stroke="var(--mut)" stroke-width="2"'}[t];
+  g+=`<polyline points="${v}" fill="none" ${st} stroke-linecap="round" stroke-linejoin="round"/>`}
+ return `<svg viewBox="0 0 120 66" aria-hidden="true">${g}</svg>`}
+// per-day step checks live on this device only (tl_steps); the synced record is still just morning_done/night_done
+const RK={am:'morning_done',pm:'night_done'};let RO={am:-1,pm:-1};
+const stepsOf=(d,r)=>{const s=ls('steps')||{};return(s[d]&&s[d][r])||[]};
+function renderRoutines(){for(const r of['am','pm']){const ck=stepsOf(D,r),done=RT[r].filter((x,i)=>ck[i]).length,need=RT[r].filter(x=>!x.o).length;
+ $('#rt'+r).innerHTML=RT[r].map((x,i)=>`<li class="${ck[i]?'dn':''}"><div class="rth"><button class="rck" data-rs="${r}:${i}" aria-pressed="${!!ck[i]}" aria-label="Done: ${esc(x.n)}">✓</button><button class="rtn" data-ro="${r}:${i}" aria-expanded="${RO[r]===i}"><span>${esc(x.n)} <small>– ${esc(x.d)}</small>${x.p?'<span class="pri">priority</span>':''}${x.o?' <small>(optional)</small>':''}</span><i>▶</i></button></div>${RO[r]===i?`<div class="rtp">${fig(x.f)}<div><ul>${x.c.map(c=>`<li>${esc(c)}</li>`).join('')}</ul><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(x.q)}" target="_blank" rel="noopener">▶ Watch a demo</a></div></div>`:''}</li>`).join('')+
+  `<p class="rpr">${done?`${done} of ${RT[r].length} steps checked`:'Check steps as you go. Finishing all the non-optional ones marks this routine done.'}</p>`}}
+async function toggleStep(r,i){const s=ls('steps')||{};for(const k of Object.keys(s))if(k<ymd(new Date(Date.now()-7*864e5)))delete s[k];
+ const day=s[D]||(s[D]={}),ck=day[r]||(day[r]=[]);ck[i]=!ck[i];ls('steps',s);buzz();
+ const all=RT[r].every((x,j)=>x.o||ck[j]);if(all&&!sDone(D,RK[r])){await setStretch(D,RK[r],true)}else renderRoutines()}
 async function setStretch(d,k,v){const cur=STR[d]||{};await addRec({kind:'stretch',date:d,morning_done:k==='morning_done'?v:!!cur.morning_done,night_done:k==='night_done'?v:!!cur.night_done});await render();
  if(v){const both=sDone(d,'morning_done')&&sDone(d,'night_done');toast(`${k==='morning_done'?'Morning':'Night'} stretch done${d!==today()?' for '+fdate(d):''}${both?' · both done!':''}`)}}
 
@@ -811,6 +847,8 @@ document.addEventListener('click',async e=>{
  if(d){e.stopPropagation();const rs=d.dataset.del.split(',').map(i=>L.find(r=>r.id===i)).filter(Boolean),un=[];for(const r of rs)un.push(await remove(r));await render();if(TAB==='nutrition')fillNut();
   toast('Deleted.',async()=>{for(const u of un)await u();await render();if(TAB==='nutrition')fillNut()});return}
  const day=e.target.closest('li[data-day]');if(day){setDay(day.dataset.day);scrollTo({top:0,behavior:'smooth'});$('#k').focus();return}
+ const rs=e.target.closest('[data-rs]');if(rs){const[r,i]=rs.dataset.rs.split(':');await toggleStep(r,+i);return}
+ const ro=e.target.closest('[data-ro]');if(ro){const[r,i]=ro.dataset.ro.split(':');RO[r]=RO[r]===+i?-1:+i;renderRoutines();return}
  const tg=e.target.closest('[data-sw]');
  if(tg){const d=tg.dataset.sd||D,k=tg.dataset.sw;buzz();await setStretch(d,k,!sDone(d,k));return}
  const sb=e.target.closest('.step button');
