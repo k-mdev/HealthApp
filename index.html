@@ -89,18 +89,13 @@ details ol{margin:4px 0 6px;padding-left:22px}details li{display:list-item;borde
 .pri{font-size:11px;font-weight:700;color:var(--acc);border:1px solid var(--acc);border-radius:6px;padding:0 5px;margin-left:4px;vertical-align:1px;text-transform:uppercase;letter-spacing:.03em}
 .rt{list-style:none;padding:0!important;margin:4px 0 8px!important;counter-reset:rt}
 .rt li{display:block!important;padding:0!important;border-top:1px solid var(--line)!important}
-.rth{display:flex;align-items:center;gap:8px}
-.rck{flex:none;width:30px;height:30px;border-radius:8px;border:2px solid var(--line);background:none;color:transparent;font-size:16px;font-weight:700;padding:0}
-.rck[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 .rtn{flex:1;display:flex;align-items:center;gap:6px;text-align:left;font:inherit;font-size:15px;color:var(--fg);background:none;border:0;padding:10px 0;min-width:0}
 .rtn span{flex:1}.rtn small{color:var(--mut);font-size:13px}.rtn i{font-style:normal;color:var(--mut);font-size:12px;transition:transform .15s}
 .rtn[aria-expanded=true] i{transform:rotate(90deg)}
-.rt li.dn .rtn span{color:var(--mut);text-decoration:line-through;text-decoration-color:var(--line)}
-.rtp{display:flex;gap:12px;align-items:flex-start;padding:2px 0 12px 38px}
+.rtp{display:flex;gap:12px;align-items:flex-start;padding:2px 0 12px}
 .rtp svg{flex:none;width:120px;height:66px;background:var(--bg);border-radius:10px;color:var(--fg)}
 .rtp ul{margin:0;padding-left:16px;font-size:13.5px;color:var(--mut)}.rtp ul li{display:list-item!important;border:0!important;padding:1px 0!important}
 .rtp a{display:inline-block;margin-top:6px;color:var(--acc);font-weight:600;font-size:14px;text-decoration:none}
-.rpr{font-size:12.5px;color:var(--mut);margin:2px 0 0}
 .sgrid{display:grid;grid-template-columns:34px repeat(7,1fr);gap:6px 4px;align-items:center;text-align:center;font-size:12px;color:var(--mut)}
 .sgrid .today{color:var(--fg);font-weight:700}
 .sd{width:30px;height:30px;margin:auto;border-radius:50%;border:2px solid var(--line);background:none;padding:0}
@@ -481,7 +476,7 @@ function renderStretch(){
 }
 // required = plan days of type lift/cardio; skipped-as-rest days lower the target; optional days count as bonus
 function gymWeek(days){const req=days.filter(required),skip=req.filter(d=>skipped(d)&&!gymDay(d)).length;return{n:req.filter(gymDay).length,target:Math.max(0,req.length-skip),skip,bonus:days.filter(d=>!required(d)&&gymDay(d)).length}}
-// ---------- routine steps (checkable, tap for a drawing + cues + video search) ----------
+// ---------- routine steps (tap for a drawing + cues + video search) ----------
 // f = tiny pose drawing: L body line, H head, X highlighted line, D dashed highlight, C dashed circle, A arrow, P prop (door/strap)
 const RT={am:[
  {n:'Glute Bridges',d:'12 reps, 2-sec squeeze',q:'glute bridge',c:['Feet flat, heels close to hips','Push through heels, squeeze glutes at the top','Ribs down: don’t arch the low back'],f:'L24,58 52,44 70,40 76,61;L24,58 44,60;H17,56;A52,61 52,49'},
@@ -512,15 +507,9 @@ function fig(s){let g='<line x1="4" x2="116" y1="62" y2="62" stroke="var(--line)
   const st={L:'stroke="currentColor" stroke-width="4"',X:'stroke="var(--acc)" stroke-width="4"',D:'stroke="var(--acc)" stroke-width="2.5" stroke-dasharray="4 3"',P:'stroke="var(--mut)" stroke-width="2"'}[t];
   g+=`<polyline points="${v}" fill="none" ${st} stroke-linecap="round" stroke-linejoin="round"/>`}
  return `<svg viewBox="0 0 120 66" aria-hidden="true">${g}</svg>`}
-// per-day step checks live on this device only (tl_steps); the synced record is still just morning_done/night_done
-const RK={am:'morning_done',pm:'night_done'};let RO={am:-1,pm:-1};
-const stepsOf=(d,r)=>{const s=ls('steps')||{};return(s[d]&&s[d][r])||[]};
-function renderRoutines(){for(const r of['am','pm']){const ck=stepsOf(D,r),done=RT[r].filter((x,i)=>ck[i]).length,need=RT[r].filter(x=>!x.o).length;
- $('#rt'+r).innerHTML=RT[r].map((x,i)=>`<li class="${ck[i]?'dn':''}"><div class="rth"><button class="rck" data-rs="${r}:${i}" aria-pressed="${!!ck[i]}" aria-label="Done: ${esc(x.n)}">✓</button><button class="rtn" data-ro="${r}:${i}" aria-expanded="${RO[r]===i}"><span>${esc(x.n)} <small>– ${esc(x.d)}</small>${x.p?'<span class="pri">priority</span>':''}${x.o?' <small>(optional)</small>':''}</span><i>▶</i></button></div>${RO[r]===i?`<div class="rtp">${fig(x.f)}<div><ul>${x.c.map(c=>`<li>${esc(c)}</li>`).join('')}</ul><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(x.q)}" target="_blank" rel="noopener">▶ Watch a demo</a></div></div>`:''}</li>`).join('')+
-  `<p class="rpr">${done?`${done} of ${RT[r].length} steps checked`:'Check steps as you go. Finishing all the non-optional ones marks this routine done.'}</p>`}}
-async function toggleStep(r,i){const s=ls('steps')||{};for(const k of Object.keys(s))if(k<ymd(new Date(Date.now()-7*864e5)))delete s[k];
- const day=s[D]||(s[D]={}),ck=day[r]||(day[r]=[]);ck[i]=!ck[i];ls('steps',s);buzz();
- const all=RT[r].every((x,j)=>x.o||ck[j]);if(all&&!sDone(D,RK[r])){await setStretch(D,RK[r],true)}else renderRoutines()}
+let RO={am:-1,pm:-1};
+function renderRoutines(){for(const r of['am','pm'])
+ $('#rt'+r).innerHTML=RT[r].map((x,i)=>`<li><button class="rtn" data-ro="${r}:${i}" aria-expanded="${RO[r]===i}"><span>${esc(x.n)} <small>– ${esc(x.d)}</small>${x.p?'<span class="pri">priority</span>':''}${x.o?' <small>(optional)</small>':''}</span><i>▶</i></button>${RO[r]===i?`<div class="rtp">${fig(x.f)}<div><ul>${x.c.map(c=>`<li>${esc(c)}</li>`).join('')}</ul><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(x.q)}" target="_blank" rel="noopener">▶ Watch a demo</a></div></div>`:''}</li>`).join('')}
 async function setStretch(d,k,v){const cur=STR[d]||{};await addRec({kind:'stretch',date:d,morning_done:k==='morning_done'?v:!!cur.morning_done,night_done:k==='night_done'?v:!!cur.night_done});await render();
  if(v){const both=sDone(d,'morning_done')&&sDone(d,'night_done');toast(`${k==='morning_done'?'Morning':'Night'} stretch done${d!==today()?' for '+fdate(d):''}${both?' · both done!':''}`)}}
 
@@ -847,7 +836,6 @@ document.addEventListener('click',async e=>{
  if(d){e.stopPropagation();const rs=d.dataset.del.split(',').map(i=>L.find(r=>r.id===i)).filter(Boolean),un=[];for(const r of rs)un.push(await remove(r));await render();if(TAB==='nutrition')fillNut();
   toast('Deleted.',async()=>{for(const u of un)await u();await render();if(TAB==='nutrition')fillNut()});return}
  const day=e.target.closest('li[data-day]');if(day){setDay(day.dataset.day);scrollTo({top:0,behavior:'smooth'});$('#k').focus();return}
- const rs=e.target.closest('[data-rs]');if(rs){const[r,i]=rs.dataset.rs.split(':');await toggleStep(r,+i);return}
  const ro=e.target.closest('[data-ro]');if(ro){const[r,i]=ro.dataset.ro.split(':');RO[r]=RO[r]===+i?-1:+i;renderRoutines();return}
  const tg=e.target.closest('[data-sw]');
  if(tg){const d=tg.dataset.sd||D,k=tg.dataset.sw;buzz();await setStretch(d,k,!sDone(d,k));return}
