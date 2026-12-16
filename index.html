@@ -101,6 +101,9 @@ details ol{margin:4px 0 6px;padding-left:22px}details li{display:list-item;borde
 .ts>h3:first-of-type{margin-top:10px}
 .wrep{padding:12px}.wrep>b{display:block;font-size:17px;margin-bottom:8px}.wrg{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
 .wrg div{min-width:0}.wrg small{display:block;color:var(--mut);font-size:12.5px}.wrg span{font-size:17px;font-weight:700}.wrg em{font-style:normal;font-size:12.5px;margin-left:5px}
+.cut{padding:12px;margin-top:8px}.cut .vd{font-size:20px;font-weight:800;margin:0 0 2px}.cut ul{margin:8px 0 0;padding:0}.cut li{display:flex!important;font-size:14px;padding:6px 0!important;border-top:1px solid var(--line)!important;gap:8px;align-items:flex-start}
+.cut li b{display:inline;font-size:inherit;color:inherit}.cut li i{font-style:normal;flex:none;width:18px;text-align:center}.cut .kt{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end;margin-top:10px}.cut .kt input{font-size:18px;padding:9px 10px}
+.cut .kt button,.cut .ab{font:inherit;font-size:15px;font-weight:700;border-radius:10px;padding:11px 14px;border:0;background:var(--acc);color:#fff}.cut .ab{width:100%;margin-top:10px}.cut .sk2{background:none;color:var(--mut);border:1.5px solid var(--line);font-weight:500;padding:8px 12px;margin-top:8px;font-size:14px;border-radius:10px;font-family:inherit}
 .wrp{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:14px}.wrp b{display:inline;font-size:inherit}
 .mb{display:grid;grid-template-columns:92px 1fr 34px;align-items:center;gap:8px;font-size:13.5px;margin:5px 0}.mb i{position:relative;height:12px;border-radius:6px;background:var(--line);overflow:hidden;display:block}
 .mb i b{position:absolute;inset:0 auto 0 0;background:var(--acc);border-radius:6px}.mb i u{position:absolute;top:0;bottom:0;border-left:1.5px dashed var(--mut);border-right:1.5px dashed var(--mut);background:#8881}.mb span:last-child{text-align:right;font-weight:600}
@@ -226,6 +229,7 @@ nav button{font-size:10.5px}
 
 <section id="trends">
 <div class="card wrep" id="wrep"></div>
+<details class="ts" data-ts="cut"><summary>Cut check</summary><div id="cutc"></div></details>
 <div class="seg sm" id="rng" style="margin-top:14px"><button data-v="30">1M</button><button data-v="90">3M</button><button data-v="180">6M</button><button data-v="365">1Y</button><button data-v="0">All</button></div>
 <div class="cards" id="cards"></div>
 <details class="ts" data-ts="ins"><summary>Insights</summary><ul id="ins"></ul></details>
@@ -709,6 +713,52 @@ function goalEta(now){const gw=cfg().gw,cur=avgNear(now)??(WTS.length?WTS[WTS.le
  const sub=`${sgn(kw(diff))} ${uW()} to ${fw(gw)}`;if(r==null)return{txt:'–',sub:sub+' · need more weigh-ins'};
  if(r*diff<=0||Math.abs(r)<.02)return{txt:'Not moving',sub:sub+' · trend is flat or the other way'};
  const wk=diff/r;return{txt:wk>104?'2+ years':'~'+fd(now+wk*7*DAY),sub:`${sub} · ${Math.round(wk)} wk at ${sgn(kw(r))}/wk`}}
+// ---------- cut check: weekly hold / drop / add calories ----------
+function maint(now){const r=wRate(now),kd=Object.values(NUT).filter(x=>noon(x.date)>=now-28*DAY&&x.kcal);if(r==null||kd.length<10)return null;return kd.reduce((s,x)=>s+x.kcal,0)/kd.length-r*7700/7}
+const r25=v=>Math.round(v/25)*25;
+function renderCut(now){const c=cfg(),kt=c.kt,el=$('#cutc'),LBW=v=>v*LB,ul=uW();
+ const cur=avgNear(now)??(WTS.length?WTS[WTS.length-1][1]:null),cutting=c.goal==='lose'||(c.gw&&cur&&c.gw<cur);
+ if(!cutting){el.innerHTML='<div class="card cut"><small style="font-size:14px">Set <b>Weight goal → Lose</b> (or a goal weight below your current weight) in ⚙ to use the cut check.</small></div>';return}
+ const r=wRate(now),rp=wRate(now-7*DAY),loss=r==null?null:-LBW(r),lossP=rp==null?null:-LBW(rp);
+ const d7=[...Array(7)].map((_,i)=>ymd(new Date(now-i*DAY)));
+ const morn=new Set(L.filter(x=>x.kind==='body'&&x.weight_kg!=null&&d7.includes(dOf(x))&&new Date(x.ts).getHours()<12).map(dOf)).size;
+ const food=d7.map(d=>NUT[d]).filter(x=>x&&x.kcal),over=kt?food.filter(x=>x.kcal>kt+150).length:0;
+ const since=c.ktAt?Math.floor((now-c.ktAt)/DAY):null,wait=since!=null&&since<14;
+ const hol=d7.some(d=>/-(12-2[4-6]|12-31|01-01)$/.test(d)),skip=c.skipUntil&&now<c.skipUntil;
+ const drop=mainLifts().filter(x=>!x.time).filter(x=>{const h=liftsOf(x.id).filter(q=>tOf(q)>=now-21*DAY).slice(-3).map(q=>best(x,q.sets,bwAt(tOf(q))));return h.length===3&&h[2]<h[1]&&h[1]<h[0]});
+ const wm=L.filter(x=>x.kind==='body'&&x.waist_cm!=null&&tOf(x)>=now-35*DAY).map(x=>[tOf(x),x.waist_cm]).sort((a,b)=>a[0]-b[0]);
+ const waistDn=wm.length>=2&&wm[wm.length-1][0]-wm[0][0]>=14*DAY&&wm[wm.length-1][1]-wm[0][1]<=-1;
+ const m=maint(now),fr=v=>v==null?'–':sgn(kw(v))+' '+ul+'/wk';
+ // verdict
+ let v,col,why,sug=null;
+ if(!kt){v='Set a calorie target';col='var(--fg)';why=m?`Your estimated maintenance is ≈${r25(m).toLocaleString()} kcal. About ${r25(m-650).toLocaleString()} aims for ~1.3 lb/week.`:'Start around 2,000–2,100 kcal (rough estimate until you have 10+ logged food days).';if(m)sug=r25(m-650)}
+ else if(skip||hol){v='Skip this week';col='var(--mut)';why=skip?'You marked this as an off week (holiday, travel, salty meals). Water swings make the scale unreliable.':'Holiday week: water and salt swings make the scale unreliable. Stay on plan and check next week.'}
+ else if(wait){v='Hold — too soon to judge';col='var(--fg)';why=`Target set ${since} day${since===1?'':'s'} ago. Give it 2 weeks; judge from ${fd(c.ktAt+14*DAY)}.`}
+ else if(morn<5){v='Not enough data';col='var(--mut)';why=`Only ${morn} morning weigh-in${morn===1?'':'s'} in the last 7 days. Get 5+ (after the bathroom, before eating) and check again.`}
+ else if(food.length<5){v='Log more food first';col='var(--mut)';why=`Only ${food.length} of 7 days logged. Log 5+ days so the check knows whether the target or the follow-through is the issue.`}
+ else if(over>=2){v='Hold — tighten up first';col='var(--warn)';why=`You were over ${kt.toLocaleString()} kcal on ${over} of the last 7 days. Hit the target for a week before cutting further.`}
+ else if(drop.length){v='Add ~200 kcal';col='var(--warn)';why=`${drop.map(x=>esc(x.name)).join(' and ')} dropped 2 sessions in a row. Losing strength means the deficit is too deep.`;sug=r25(kt+200)}
+ else if(loss==null){v='Not enough data';col='var(--mut)';why='Needs 4+ weigh-ins over 10+ days to measure your rate.'}
+ else if(loss>2&&lossP!=null&&lossP>2){v='Add 150–200 kcal';col='var(--warn)';why=`Losing over 2 lb/week two checks in a row (${fr(r)} now, ${fr(rp)} a week ago). Faster than this costs muscle.`;sug=r25(kt+175)}
+ else if(loss<.75&&lossP!=null&&lossP<.75){if(waistDn){v='Hold — fat is still coming off';col='var(--good)';why=`The scale is slow (${fr(r)}) but your waist is down over the last month, so you're losing fat. Don't cut yet.`}
+  else{v='Drop 150–200 kcal';col='var(--acc)';why=`Losing under 0.75 lb/week two checks in a row (${fr(r)} now, ${fr(rp)} a week ago) while hitting your target.`;sug=r25(kt-175)}}
+ else if(loss<.75){v='Hold — one slow week';col='var(--fg)';why=`Trend is ${fr(r)}. If it's still under 0.75 lb/week next check, drop 150–200 kcal.`}
+ else{v='Hold — on pace';col='var(--good)';why=`Trend is ${fr(r)}, inside the 0.75–2 lb/week target. Change nothing.`}
+ const ok='<i style="color:var(--good)">✓</i>',no='<i style="color:var(--warn)">!</i>',dot='<i style="color:var(--mut)">·</i>';
+ const rows=[
+  [loss!=null&&loss>=.75&&loss<=2?ok:loss==null?dot:no,`Trend (4 weeks): <b>${fr(r)}</b>${rp!=null?` · a week ago ${fr(rp)}`:''}`],
+  [morn>=5?ok:no,`Morning weigh-ins this week: <b>${morn}/7</b>`],
+  [!kt?dot:food.length>=5&&over<2?ok:no,`Food logged: <b>${food.length}/7</b> days${kt?` · ${over} over target`:''}`],
+  [drop.length?no:ok,drop.length?`Strength dropping: ${drop.map(x=>esc(x.name)).join(', ')}`:'Main lifts holding'],
+  [dot,`Waist: ${wm.length>=2?(waistDn?'down over the last month':'no clear drop over the last month'):'log weekly to help this check'}`],
+  [dot,`Target: <b>${kt?kt.toLocaleString()+' kcal':'not set'}</b>${c.ktAt?` since ${fd(c.ktAt)}`:''}${m?` · maintenance ≈${r25(m).toLocaleString()}`:''}`]];
+ el.innerHTML=`<div class="card cut"><div class="vd" style="color:${col}">${v}</div><small style="font-size:14px;line-height:1.4">${why}</small>
+  ${sug?`<button class="ab" data-ktset="${sug}">Set target to ${sug.toLocaleString()} kcal</button>`:''}
+  <ul>${rows.map(([i,t])=>`<li>${i}<span>${t}</span></li>`).join('')}</ul>
+  <div class="kt"><div><label for="kt" style="margin-top:6px">Daily calorie target</label><input id="kt" inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="e.g. 2050" value="${kt||''}"></div><button data-ktsave>Save</button></div>
+  ${skip?`<button class="sk2" data-ktskip="0">Undo off week</button>`:`<button class="sk2" data-ktskip="1">Off week (holiday, travel, salty meals): skip</button>`}
+  <p class="sub">Check once a week, same day. Changing the target restarts a 2-week wait so the trend can catch up.</p></div>`}
+function setKt(v){if(!(v>=800&&v<=6000)){toast('Enter a daily target between 800 and 6000 kcal.');return}setCfg({kt:Math.round(v),ktAt:Date.now()});renderTrends();toast(`Calorie target set to ${Math.round(v).toLocaleString()} kcal. Next decision in 2 weeks.`)}
 function renderReport(now){
  const t0=now-7*DAY,p0=t0-7*DAY,dd=k=>[...Array(7)].map((_,i)=>ymd(new Date(now-(i+k)*DAY))),d1=dd(0),d0=dd(7);
  const g=cfg().goal,dir=g==='lose'?-1:g==='gain'?1:0;
@@ -802,7 +852,7 @@ function renderTrends(){
  else{$('#kh').textContent='Calories — weekly average of logged days';bars('#ck',weeks.map(w=>{const v=days.filter(k=>wkStart(noon(k))===w&&NUT[k]).map(k=>NUT[k].kcal);return[[v.length?v.reduce((s,x)=>s+x,0)/v.length:0,'var(--acc)']]}),weeks[0],weeks[weeks.length-1],v=>Math.round(v))}
  const avgK=k=>{const v=logged.filter(r=>r[k]!=null);return v.length?Math.round(v.reduce((s,r)=>s+r[k],0)/v.length):null};
  $('#ka').textContent=logged.length?`Average over ${logged.length} logged days: ${avgK('kcal')} kcal`+['protein_g','carbs_g','fat_g'].map((k,i)=>avgK(k)!=null?` · ${'PCF'[i]}${avgK(k)}`:'').join(''):'No calories logged in this range.';
- renderInsights(now,x0,exs,dir);renderReport(now);renderHabits();
+ renderInsights(now,x0,exs,dir);renderReport(now);renderCut(now);renderHabits();
  // summary cards
  const c=[];
  if(Ar.length>1){const d=kw(Ar[Ar.length-1][1]-Ar[0][1]);c.push(card('Weight',sgn(d)+' '+uW(),'7-day avg, '+since,tone(d,dir,.2)))}else c.push(card('Weight','–','Need 2+ weigh-ins in range'));
@@ -1039,6 +1089,11 @@ $('#saveL').onclick=async()=>{await commitLift();await render()};
 
 // trends controls
 {const o={car:0,food:0,...(ls('tsec')||{})};$$('.ts').forEach(d=>{d.open=o[d.dataset.ts]!==0;d.addEventListener('toggle',()=>{const s=ls('tsec')||{};s[d.dataset.ts]=d.open?1:0;ls('tsec',s)})})}
+$('#cutc').addEventListener('click',e=>{const q=x=>e.target.closest(x);
+ const a=q('[data-ktset]');if(a){setKt(+a.dataset.ktset);return}
+ if(q('[data-ktsave]')){setKt(parseNum($('#kt').value));return}
+ const sk=q('[data-ktskip]');if(sk){setCfg({skipUntil:sk.dataset.ktskip==='1'?Date.now()+6*DAY:undefined});renderTrends()}});
+$('#cutc').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='kt'){e.preventDefault();e.stopPropagation();setKt(parseNum(e.target.value))}});
 $('#hmk').onclick=e=>{const b=e.target.closest('button');if(!b)return;HMK=b.dataset.v;ls('hmk',HMK);renderHabits()};
 $('#gw').onchange=()=>{const v=parseNum($('#gw').value);setCfg({gw:v&&v>0?toKg(v):undefined});render()};
 $('#rng').onclick=e=>{const b=e.target.closest('button');if(!b)return;RNG=+b.dataset.v;ls('rng',RNG);renderTrends()};
