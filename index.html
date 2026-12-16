@@ -343,15 +343,15 @@ const DNAME={mon:'Monday',tue:'Tuesday',wed:'Wednesday',thu:'Thursday',fri:'Frid
 // item: {ex_ids:[primary, alt?], sets, rep_min, rep_max, main?, superset? (with next), note?}
 const it=(ex_ids,sets,rep_min,rep_max,o={})=>({ex_ids,sets,rep_min,rep_max,...o});
 // cardio slot: {label, desc?, suggested, allowed:[] (empty = any), avoid:[], minutes:[min,max], intensity: easy|any|hard_ok}
-const C_UP={label:'Finisher (optional)',desc:'incline walk or bike',suggested:'walk',allowed:[],avoid:[],minutes:[10,20],intensity:'any'};
+const C_UP={label:'Easy bike (optional)',desc:'easy spin, not hard: legs tomorrow',suggested:'bike',allowed:['bike','walk'],avoid:['run'],minutes:[20,40],intensity:'easy'};
 const C_LO={label:'Finisher (optional)',desc:'incline walk or bike',suggested:'walk',allowed:['walk','bike'],avoid:['run'],minutes:[10,20],intensity:'easy'};
 const DEFTPL={updated:0,days:{
  mon:{name:'Upper A',note:'Push focus',type:'lift',cardio:C_UP,items:[it(['barbell_bench_press','db_bench_press'],3,5,8,{main:1}),it(['pull_up','lat_pulldown'],3,6,10,{main:1}),it(['overhead_press','db_shoulder_press'],3,6,10,{main:1}),it(['chest_supported_row','db_row'],3,8,10),it(['lateral_raise'],3,12,15),it(['tricep_pushdown'],2,10,15,{superset:1}),it(['curl','hammer_curl'],2,10,12)]},
  tue:{name:'Lower A',note:'Squat focus',type:'lift',cardio:C_LO,items:[it(['back_squat','front_squat'],3,5,8,{main:1}),it(['romanian_deadlift'],3,8,8,{main:1}),it(['leg_curl'],3,10,12),it(['calf_raise'],3,12,15),it(['hanging_knee_raise'],3,10,15)]},
- wed:{name:'Conditioning + Core',note:'Zone-2, conversational pace, plus core circuit',type:'cardio',cardio:{label:'Main cardio',desc:'swim or easy run 3–5 mi',suggested:'swim',allowed:['swim','run'],avoid:[],minutes:[30,45],intensity:'easy'},items:[it(['dead_bug'],2,10,10),it(['side_plank'],2,30,30,{note:'per side'}),it(['pallof_press'],2,12,12,{note:'per side'}),it(['plank'],2,45,45)]},
+ wed:{name:'Conditioning + Core',note:'Zone-2, conversational pace, plus core circuit',type:'cardio',cardio:{label:'Easy run',desc:'easy run 3–5 mi, conversational (or swim)',suggested:'run',allowed:['run','swim'],avoid:[],minutes:[30,45],intensity:'easy'},items:[it(['dead_bug'],2,10,10),it(['side_plank'],2,30,30,{note:'per side'}),it(['pallof_press'],2,12,12,{note:'per side'}),it(['plank'],2,45,45)]},
  thu:{name:'Upper B',note:'Pull focus',type:'lift',cardio:C_UP,items:[it(['pull_up','lat_pulldown'],3,6,10,{main:1,note:'weighted if able'}),it(['incline_db_press'],3,8,10),it(['seated_cable_row'],3,10,12),it(['dip','push_up'],3,8,12),it(['face_pull'],3,12,15),it(['hammer_curl'],2,12,12,{superset:1}),it(['lateral_raise'],2,15,15)]},
  fri:{name:'Lower B',note:'Single-leg / glute',type:'lift',cardio:C_LO,items:[it(['front_squat','leg_press'],3,8,10),it(['bulgarian_split_squat'],3,8,8,{note:'per leg'}),it(['hip_thrust'],3,8,12),it(['leg_curl'],3,10,12),it(['calf_raise'],3,12,15),it(['pallof_press'],2,12,12,{note:'per side'})]},
- sat:{name:'Optional / Active',note:'Bonus, not required. Circuit 3–4 rounds, or swim / hike / run / sport',type:'optional',cardio:{label:'Optional',desc:'long easy run OR 1 hard interval session',suggested:'run',allowed:[],avoid:[],minutes:[30,90],intensity:'hard_ok'},items:[it(['pull_up'],3,5,10),it(['push_up'],3,15,25),it(['bw_squat'],3,20,20),it(['walking_lunge'],3,10,10,{note:'per leg'}),it(['pike_push_up'],3,8,12),it(['hanging_knee_raise'],3,10,15),it(['plank'],3,45,45)]},
+ sat:{name:'Long run',note:'Dedicated long run. Easy pace; build ~1 mi/week toward 6–7 mi',type:'cardio',cardio:{label:'Long run',desc:'long easy run, build 4 → 6–7 mi',suggested:'run',allowed:['run'],avoid:[],minutes:[40,80],intensity:'easy'},items:[]},
  sun:{name:'Rest',note:'Walk; stretching routines still apply',type:'rest',cardio:{label:'Walk only',suggested:'walk',allowed:['walk'],avoid:[],minutes:[20,60],intensity:'easy'},items:[]}}};
 let TPL=ls('template');if(!TPL||!TPL.days)TPL=JSON.parse(JSON.stringify(DEFTPL));
 const saveTpl=()=>{TPL.updated=Date.now();ls('template',TPL);autoSync()};
@@ -575,7 +575,7 @@ function cardioLine(c){
  const acts=c.desc||(c.allowed&&c.allowed.length?c.allowed.map(a=>actName(a).toLowerCase()).join(' or '):'any activity');
  const inten={easy:'easy',any:'easy or moderate',hard_ok:'hard OK'}[c.intensity]||'';
  const mn=c.minutes||[20,30];
- return `${esc(acts)} · ${mn[0]}–${mn[1]} min${inten?' · '+inten:''}${c.avoid&&c.avoid.length?' · <b>no '+c.avoid.map(a=>a==='run'?'running':actName(a).toLowerCase()).join(', ')+' today</b>':''}`}
+ return `${esc(acts)} · ${mn[0]}–${mn[1]} min${inten?' · '+inten:''}${c.suggested==='run'?' · <b>'+runGoalTxt()+'</b>':''}${c.avoid&&c.avoid.length?' · <b>no '+c.avoid.map(a=>a==='run'?'running':actName(a).toLowerCase()).join(', ')+' today</b>':''}`}
 // Lower-body day = most of its exercises are squat/hinge/lunge/leg patterns.
 const isLowerDay=d=>{const its=tplDay(d).items;return its.length>0&&its.filter(x=>LOWER.has(exById(x.ex_ids[0]).pattern)).length*2>=its.length};
 function legWarn(d,act,hard){
@@ -619,13 +619,15 @@ function renderToday(){
 $('#qwS').onclick=async()=>{const w=num('#qw');if(!(w>0))return toast('Enter your weight.');await saveBody(w,null,undefined);$('#qw').value='';$('#qw').blur()};
 
 // ---------- cardio weekly meter + guardrails ----------
-const RUN_LIMIT=()=>imp()?15:24,CARDIO_TARGET=150,HARD_LIMIT=1;
+const RUN_LIMIT=()=>imp()?15:24,RUN_GOAL=()=>imp()?[10,12]:[16,19],CARDIO_TARGET=150,HARD_LIMIT=1;
+const runGoalTxt=()=>{const g=RUN_GOAL(),w=cardioWeek(wkStart(noon(D)));return `week: ${n1(w.run)} / ${g[0]}–${g[1]} ${uD()} goal`};
 function cardioWeek(ws){const cs=L.filter(r=>r.kind==='cardio'&&tOf(r)>=ws&&tOf(r)<ws+7*DAY);return{run:cs.filter(r=>r.activity==='run').reduce((s,r)=>s+(r.distance_m||0),0)/KM(),min:cs.reduce((s,r)=>s+r.duration_s,0)/60,hard:cs.filter(r=>r.hard).length}}
 function renderMeter(){
  const ws=wkStart(Date.now()),w=cardioWeek(ws),p=cardioWeek(ws-7*DAY);
  const bar=(lab,v,max,over,fmt=Math.round)=>`<span class="${over?'over':''}">${lab}</span><i class="${over?'over':''}"><b style="width:${Math.min(100,v/max*100)}%"></b></i><span class="${over?'over':''}">${fmt(v)} / ${max}</span>`;
  const up=p.run>0&&w.run>p.run*1.1;
- $('#cmeter').innerHTML=`<small style="display:block;color:var(--mut);margin-bottom:6px">This week (Mon–Sun)</small><div class="meter">${bar('Run '+uD(),w.run,RUN_LIMIT(),w.run>RUN_LIMIT(),n1)}${bar('Cardio min',w.min,CARDIO_TARGET,false)}${bar('Hard',w.hard,HARD_LIMIT,w.hard>HARD_LIMIT)}</div>${up?`<div class="hint">Run distance is up ${Math.round((w.run/p.run-1)*100)}% vs last week (${n1(p.run)} ${uD()}). Keep increases under ~10%.</div>`:''}`}
+ const g=RUN_GOAL();
+ $('#cmeter').innerHTML=`<small style="display:block;color:var(--mut);margin-bottom:6px">This week (Mon–Sun) · run goal ${g[0]}–${g[1]} ${uD()} (Wed easy + Sat long), cap ${RUN_LIMIT()}</small><div class="meter">${bar('Run '+uD(),w.run,g[1],w.run>RUN_LIMIT(),n1).replace(' / '+g[1]+'<',' / '+g[0]+'–'+g[1]+'<')}${bar('Cardio min',w.min,CARDIO_TARGET,false)}${bar('Hard',w.hard,HARD_LIMIT,w.hard>HARD_LIMIT)}</div>${up?`<div class="hint">Run distance is up ${Math.round((w.run/p.run-1)*100)}% vs last week (${n1(p.run)} ${uD()}). Keep increases under ~10%.</div>`:''}`}
 let CHARD=false;
 function cardioWarn(){const w=!CHARD&&ACT!=='run'?'':legWarn(D,ACT,CHARD)||((tplDay(D).cardio||{}).avoid||[]).includes(ACT)&&'Today’s plan says no '+(ACT==='run'?'running':ACT)+'.';$('#cwarn').textContent=w||''}
 $('#chard').onclick=()=>{CHARD=!CHARD;$('#chard').setAttribute('aria-pressed',CHARD);$('#chard').textContent=(CHARD?'☑':'☐')+' Hard session';cardioWarn()};
