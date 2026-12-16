@@ -96,6 +96,14 @@ details ol{margin:4px 0 6px;padding-left:22px}details li{display:list-item;borde
 .rtp svg{flex:none;width:120px;height:66px;background:var(--bg);border-radius:10px;color:var(--fg)}
 .rtp ul{margin:0;padding-left:16px;font-size:13.5px;color:var(--mut)}.rtp ul li{display:list-item!important;border:0!important;padding:1px 0!important}
 .rtp a{display:inline-block;margin-top:6px;color:var(--acc);font-weight:600;font-size:14px;text-decoration:none}
+.ts{margin:18px 0 0;border-top:1px solid var(--line)}.ts>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;font-size:18px;font-weight:700;color:var(--fg);padding:12px 0 2px}
+.ts>summary::-webkit-details-marker{display:none}.ts>summary::after{content:'▾';color:var(--mut);font-size:15px;transition:transform .15s}.ts:not([open])>summary::after{transform:rotate(-90deg)}
+.ts>h3:first-of-type{margin-top:10px}
+.wrep{padding:12px}.wrep>b{display:block;font-size:17px;margin-bottom:8px}.wrg{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.wrg div{min-width:0}.wrg small{display:block;color:var(--mut);font-size:12.5px}.wrg span{font-size:17px;font-weight:700}.wrg em{font-style:normal;font-size:12.5px;margin-left:5px}
+.wrp{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:14px}.wrp b{display:inline;font-size:inherit}
+.mb{display:grid;grid-template-columns:92px 1fr 34px;align-items:center;gap:8px;font-size:13.5px;margin:5px 0}.mb i{position:relative;height:12px;border-radius:6px;background:var(--line);overflow:hidden;display:block}
+.mb i b{position:absolute;inset:0 auto 0 0;background:var(--acc);border-radius:6px}.mb i u{position:absolute;top:0;bottom:0;border-left:1.5px dashed var(--mut);border-right:1.5px dashed var(--mut);background:#8881}.mb span:last-child{text-align:right;font-weight:600}
 .sgrid{display:grid;grid-template-columns:34px repeat(7,1fr);gap:6px 4px;align-items:center;text-align:center;font-size:12px;color:var(--mut)}
 .sgrid .today{color:var(--fg);font-weight:700}
 .sd{width:30px;height:30px;margin:auto;border-radius:50%;border:2px solid var(--line);background:none;padding:0}
@@ -217,21 +225,31 @@ nav button{font-size:10.5px}
 </section>
 
 <section id="trends">
-<div class="seg sm" id="rng"><button data-v="30">1M</button><button data-v="90">3M</button><button data-v="180">6M</button><button data-v="365">1Y</button><button data-v="0">All</button></div>
+<div class="card wrep" id="wrep"></div>
+<div class="seg sm" id="rng" style="margin-top:14px"><button data-v="30">1M</button><button data-v="90">3M</button><button data-v="180">6M</button><button data-v="365">1Y</button><button data-v="0">All</button></div>
 <div class="cards" id="cards"></div>
-<h3>Insights</h3><ul id="ins"></ul>
+<details class="ts" data-ts="ins"><summary>Insights</summary><ul id="ins"></ul></details>
+<details class="ts" data-ts="body"><summary>Body</summary>
 <h3>Weight (<span class="u-w"></span>)</h3><div id="cw"></div>
-<div class="legend"><span><i class="sw" style="background:var(--mut);border-radius:50%"></i>Daily</span><span><i class="sw" style="background:var(--acc)"></i>7-day average</span></div>
-<h3>Waist (<span class="u-l"></span>)</h3><div id="cs"></div>
+<div class="legend"><span><i class="sw" style="background:var(--mut);border-radius:50%"></i>Daily</span><span><i class="sw" style="background:var(--acc)"></i>7-day average</span><span id="gwl" hidden><i class="sw" style="background:var(--c2)"></i>Goal</span></div>
+<h3>Weight vs waist — % change in range</h3><div id="cs"></div>
+<div class="legend" id="csl"></div></details>
+<details class="ts" data-ts="str"><summary>Strength</summary>
 <h3 id="sxh">Strength</h3><select id="sx" style="font-size:16px;padding:8px 10px"></select><div id="cx"></div>
 <h3>Main lifts — best set weight (<span class="u-w"></span>)</h3><div id="cml"></div><div class="legend" id="mll"></div>
+<h3>Main lifts — est. 1RM ÷ body weight</h3><div id="crs"></div><div class="legend" id="rsl"></div>
+<h3>Sets per muscle — weekly average, last 4 weeks</h3><div id="smu"></div>
+<h3>Weekly sets by muscle</h3><div id="cv"></div><div class="legend" id="lg"></div></details>
+<details class="ts" data-ts="hab"><summary>Habits</summary>
+<h3>Last 26 weeks</h3><div class="seg sm" id="hmk"><button data-v="all">All</button><button data-v="am">AM</button><button data-v="pm">PM</button><button data-v="gym">Gym</button></div><div id="hmap"></div>
 <h3>Workout days per week</h3><div id="cf"></div>
 <div class="legend"><span><i class="sw" style="background:var(--acc)"></i>Lifting</span><span><i class="sw" style="background:var(--c2)"></i>Cardio only</span></div>
 <h3>Stretching days per week</h3><div id="cst"></div>
-<div class="legend"><span><i class="sw" style="background:var(--acc)"></i>Morning</span><span><i class="sw" style="background:var(--c2)"></i>Night</span><span>Target 5 + 5</span></div>
-<h3>Weekly lifting volume (<span class="u-w"></span>)</h3><div id="cv"></div><div class="legend" id="lg"></div>
-<h3>Run pace (min per <span class="u-d"></span>, lower is faster)</h3><div id="cp"></div>
-<h3 id="kh">Calories</h3><div id="ck"></div><div class="sub" id="ka"></div></section>
+<div class="legend"><span><i class="sw" style="background:var(--acc)"></i>Morning</span><span><i class="sw" style="background:var(--c2)"></i>Night</span><span>Target 5 + 5</span></div></details>
+<details class="ts" data-ts="car"><summary>Cardio</summary>
+<h3>Run pace (min per <span class="u-d"></span>, lower is faster)</h3><div id="cp"></div></details>
+<details class="ts" data-ts="food"><summary>Food</summary>
+<h3 id="kh">Calories</h3><div id="ck"></div><div class="sub" id="ka"></div></details></section>
 
 <section id="sync">
 <div class="card"><b id="syncHead" style="font-size:18px">…</b><small id="syncSub"></small></div>
@@ -239,6 +257,7 @@ nav button{font-size:10.5px}
 <h3>Preferences</h3>
 <div class="row"><div><label for="un">Units</label><select id="un"><option value="imperial">lb / in / mi</option><option value="metric">kg / cm / km</option></select></div>
 <div><label for="goal">Weight goal</label><select id="goal"><option value="">Just track</option><option value="lose">Lose</option><option value="gain">Gain</option></select></div></div>
+<label for="gw">Goal weight (<span class="u-w"></span>) <span style="font-weight:400">optional</span></label><input id="gw" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="e.g. 170">
 <h3>GitHub backup</h3>
 <label for="repo">Data repo (owner/name)</label><input id="repo" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="you/HealthData" style="font-size:17px">
 <label for="tok">Fine-grained token (Contents: read/write)</label><input id="tok" type="password" autocomplete="off" style="font-size:17px">
@@ -659,7 +678,7 @@ function line(el,series,fy,xl,xh,msg='No data in this range yet.'){
  const pts=series.flatMap(s=>s.p);if(!pts.length){$(el).innerHTML=`<p class="sub">${msg}</p>`;return}
  const ys=pts.map(a=>a[1]),[yl,yh]=nice(Math.min(...ys),Math.max(...ys)),f=frame(yl,yh,xl,xh,fy);let b=f.g;
  series.forEach(s=>{const P=s.p.map(a=>[f.sx(a[0]),f.sy(a[1])]);
-  if(s.line&&P.length>1)b+=`<path d="${P.map((a,i)=>(i?'L':'M')+a[0].toFixed(1)+' '+a[1].toFixed(1)).join('')}" style="fill:none;stroke:${s.c};stroke-width:2.2;stroke-linejoin:round"/>`;
+  if(s.line&&P.length>1)b+=`<path d="${P.map((a,i)=>(i?'L':'M')+a[0].toFixed(1)+' '+a[1].toFixed(1)).join('')}" style="fill:none;stroke:${s.c};stroke-width:${s.dash?1.6:2.2};stroke-linejoin:round${s.dash?';stroke-dasharray:5 4':''}"/>`;
   if(s.dots||P.length===1)b+=P.map(a=>`<circle cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" r="2.6" style="fill:${s.c}"/>`).join('');
   if(s.last&&P.length){const a=P[P.length-1],v=s.p[s.p.length-1][1];b+=`<text x="${Math.min(a[0],310).toFixed(1)}" y="${Math.max(a[1]-7,9).toFixed(1)}" text-anchor="end" style="fill:${s.c};font-weight:700;font-size:11px;stroke:var(--bg);stroke-width:3px;paint-order:stroke">${fy(v)}</text>`}});
  $(el).innerHTML=svg(b)}
@@ -670,6 +689,63 @@ function bars(el,cols,xl,xh,fy,msg='No data in this range yet.',int=false){
  $(el).innerHTML=svg(b)}
 const card=(t,v,s,col='var(--fg)')=>`<div class="card"><small>${t}</small><b style="color:${col}">${v}</b><small>${s}</small></div>`;
 
+// ---------- muscles, weekly report, habits ----------
+const MUS=[['Chest',['horizontal_push'],10,20],['Back',['horizontal_pull','vertical_pull'],10,20],['Shoulders',['vertical_push','shoulder_isolation'],8,16],['Quads',['squat','lunge'],10,20],['Hams/glutes',['hinge','knee_flexion'],8,16],['Arms',['elbow_flexion','elbow_extension'],6,14],['Core',['core'],4,12],['Calves',['calf'],4,12]];
+const musOf=p=>{const m=MUS.find(a=>a[1].includes(p));return m?m[0]:'Other'};
+const MNAMES=()=>MUS.map(a=>a[0]).concat('Other');
+const MCOL=m=>m==='Other'?'var(--mut)':`hsl(${(MNAMES().indexOf(m)*47+165)%360} 50% 50%)`;
+const setsN=r=>(r.sets||[]).filter(t=>t.reps>0||t.duration_s>0).length;
+function renderMuscles(now){const l=L.filter(r=>r.kind==='lift'),f=l.length?Math.min(...l.map(tOf)):now,wk=Math.max(1,Math.min(4,Math.ceil((now-f)/7/DAY))),mc={};
+ l.filter(r=>tOf(r)>=now-wk*7*DAY).forEach(r=>{const m=musOf(exById(r.exercise_id).pattern);mc[m]=(mc[m]||0)+setsN(r)});
+ if(!Object.keys(mc).length){$('#smu').innerHTML='<p class="sub">No lifts logged in the last 4 weeks.</p>';return}
+ const X=25,rows=MUS.concat(mc.Other?[['Other',[],0,0]]:[]);
+ $('#smu').innerHTML=rows.map(([m,,lo,hi])=>{const v=(mc[m]||0)/wk;return`<div class="mb"><span>${m}</span><i><b style="width:${Math.min(v/X,1)*100}%;background:${hi&&v<lo?'var(--warn)':'var(--acc)'}"></b>${hi?`<u style="left:${lo/X*100}%;width:${(hi-lo)/X*100}%"></u>`:''}</i><span>${n1(v)}</span></div>`}).join('')+
+  `<p class="sub">Dashed band = a typical range for growth. Amber = below it. Each set counts for its main muscle only${wk<4?`; averaged over ${wk} week${wk>1?'s':''} so far`:''}.</p>`}
+// weight trend in kg/week from the last 4 weeks of weigh-ins (null if too little data)
+function wRate(now){const wp=WTS.filter(a=>a[0]>=now-28*DAY),span=wp.length?(wp[wp.length-1][0]-wp[0][0])/DAY:0;return wp.length>=4&&span>=10?slope(wp.map(([t,v])=>[t/DAY,v]))*7:null}
+const avgNear=t=>{const w=WTS.filter(a=>a[0]<=t+DAY&&a[0]>t-7*DAY);return w.length?w.reduce((s,a)=>s+a[1],0)/w.length:null};
+function goalEta(now){const gw=cfg().gw,cur=avgNear(now)??(WTS.length?WTS[WTS.length-1][1]:null);if(!gw)return null;if(cur==null)return{txt:'–',sub:'Goal '+fw(gw)+' '+uW()+' · log a weigh-in'};
+ const diff=gw-cur,r=wRate(now);if(Math.abs(diff)<.3)return{txt:'Reached 🎉',sub:'Goal '+fw(gw)+' '+uW()};
+ const sub=`${sgn(kw(diff))} ${uW()} to ${fw(gw)}`;if(r==null)return{txt:'–',sub:sub+' · need more weigh-ins'};
+ if(r*diff<=0||Math.abs(r)<.02)return{txt:'Not moving',sub:sub+' · trend is flat or the other way'};
+ const wk=diff/r;return{txt:wk>104?'2+ years':'~'+fd(now+wk*7*DAY),sub:`${sub} · ${Math.round(wk)} wk at ${sgn(kw(r))}/wk`}}
+function renderReport(now){
+ const t0=now-7*DAY,p0=t0-7*DAY,dd=k=>[...Array(7)].map((_,i)=>ymd(new Date(now-(i+k)*DAY))),d1=dd(0),d0=dd(7);
+ const g=cfg().goal,dir=g==='lose'?-1:g==='gain'?1:0;
+ const avgW=(a,b)=>{const w=WTS.filter(x=>x[0]>=a&&x[0]<b);return w.length?w.reduce((s,x)=>s+x[1],0)/w.length:null};
+ const nAvg=(ds,k)=>{const v=ds.map(d=>NUT[d]).filter(r=>r&&r[k]!=null);return v.length?v.reduce((s,r)=>s+r[k],0)/v.length:null};
+ const sumL=(a,b,kind,f)=>L.filter(r=>r.kind===kind&&tOf(r)>=a&&tOf(r)<b).reduce((s,r)=>s+f(r),0);
+ const st=ds=>ds.filter(d=>sDone(d,'morning_done')).length+ds.filter(d=>sDone(d,'night_done')).length;
+ const dl=(c,p,dr,dec=0)=>c==null||p==null?'':`<em style="color:${tone(c-p,dr,dec?.05:.5)}">${sgn(c-p,dec)}</em>`;
+ const cell=(l,v,d='')=>`<div><small>${l}</small><span>${v}</span>${d}</div>`;
+ const w1=avgW(t0,now+1),w0=avgW(p0,t0),g1=gymWeek(d1),g0=gymWeek(d0),pr1=nAvg(d1,'protein_g'),pr0=nAvg(d0,'protein_g'),k1=nAvg(d1,'kcal'),k0=nAvg(d0,'kcal');
+ const c1=sumL(t0,now+1,'cardio',r=>r.duration_s/60),c0=sumL(p0,t0,'cardio',r=>r.duration_s/60),s1=sumL(t0,now+1,'lift',setsN),s0=sumL(p0,t0,'lift',setsN);
+ const tg=bwAt(now)?Math.round(bwAt(now)*LB*.8):null,eta=goalEta(now);
+ const prs=[];new Set(L.filter(r=>r.kind==='lift'&&tOf(r)>=t0).map(r=>r.exercise_id)).forEach(id=>{const x=exById(id),h=liftsOf(id),i=h.findIndex(r=>tOf(r)>=t0);if(i<1)return;
+  const b=r=>best(x,r.sets,bwAt(tOf(r))),pv=Math.max(...h.slice(0,i).map(b)),cv=Math.max(...h.slice(i).map(b));if(cv>pv*1.001)prs.push(`${esc(x.name)} ${fmtBest(x,cv)}`)});
+ $('#wrep').innerHTML=`<b>Last 7 days <small style="display:inline;font-weight:400;color:var(--mut);font-size:13px">vs the 7 before</small></b><div class="wrg">`+
+  cell('Weight (avg)',w1!=null?fw(w1)+' '+uW():'–',w1!=null&&w0!=null?dl(kw(w1),kw(w0),dir,1):'')+
+  cell('Gym days',`${g1.n}/${g1.target}`,dl(g1.n,g0.n,1))+
+  cell('Protein / day',pr1!=null?Math.round(pr1)+' g':'–',dl(pr1,pr0,1)+(tg&&pr1!=null?`<small>target ~${tg} g</small>`:''))+
+  cell('Calories / day',k1!=null?Math.round(k1).toLocaleString():'–',dl(k1,k0,0))+
+  cell('Stretching',`AM ${d1.filter(d=>sDone(d,'morning_done')).length} · PM ${d1.filter(d=>sDone(d,'night_done')).length}`,dl(st(d1),st(d0),1))+
+  cell('Cardio',Math.round(c1)+' min',dl(c1,c0,1))+
+  cell('Lifting sets',s1,dl(s1,s0,0))+
+  (eta?cell('Goal ETA',eta.txt,`<small>${eta.sub}</small>`):cell('Goal ETA','–','<small>Set a goal weight in ⚙</small>'))+
+  `</div><div class="wrp">${prs.length?`🏆 <b>New best${prs.length>1?'s':''}:</b> ${prs.join(' · ')}`:'<span style="color:var(--mut)">No new personal bests this week.</span>'}</div>`}
+let HMK=ls('hmk')||'all';
+function renderHabits(){$$('#hmk button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===HMK));
+ const W=26,cs=10,gp=2,t=today(),st=new Date(wkStart(Date.now()));st.setDate(st.getDate()-(W-1)*7);
+ const f=d=>HMK==='am'?+sDone(d,'morning_done'):HMK==='pm'?+sDone(d,'night_done'):HMK==='gym'?+gymDay(d):sDone(d,'morning_done')+sDone(d,'night_done')+gymDay(d),mx=HMK==='all'?3:1;
+ let g='',lm=-1,n=0,run=0,bestRun=0;const d=new Date(st);
+ for(let w=0;w<W;w++)for(let i=0;i<7;i++){const k=ymd(d);
+  if(k<=t){const v=f(k),x=14+w*(cs+gp),y=14+i*(cs+gp);if(i===0&&d.getMonth()!==lm){lm=d.getMonth();g+=`<text x="${x}" y="9">${d.toLocaleDateString([],{month:'short'})}</text>`}
+   g+=`<rect x="${x}" y="${y}" width="${cs}" height="${cs}" rx="2" style="fill:${v?'var(--acc)':'var(--line)'};opacity:${v?(.35+.65*v/mx).toFixed(2):.55}"><title>${fdate(k)}</title></rect>`;
+   if(v){n++;run++;bestRun=Math.max(bestRun,run)}else if(k!==t)run=0}
+  d.setDate(d.getDate()+1)}
+ ['M','W','F'].forEach((l,j)=>g+=`<text x="0" y="${14+j*2*(cs+gp)+8}">${l}</text>`);
+ const lbl={all:'days with any habit',am:'morning stretch days',pm:'night stretch days',gym:'gym/cardio days'}[HMK];
+ $('#hmap').innerHTML=`<svg viewBox="0 0 ${14+W*(cs+gp)} ${14+7*(cs+gp)}" style="width:100%;display:block;font-size:8px;margin-top:8px">${g}</svg><p class="sub">${n} ${lbl} in 26 weeks · longest streak ${bestRun} day${bestRun===1?'':'s'}${HMK==='all'?' · darker = more of AM, PM and gym done':''}</p>`}
 function renderTrends(){
  $$('#rng button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===RNG));
  const now=Date.now(),first=Math.min(now-14*DAY,...L.filter(r=>r.kind!=='exercise').map(tOf)),x0=RNG?now-RNG*DAY:first,x1=now,inR=p=>p.filter(a=>a[0]>=x0);
@@ -677,10 +753,14 @@ function renderTrends(){
  // weight
  const A=WTS.map(([t])=>{const w=WTS.filter(a=>a[0]<=t&&t-a[0]<7*DAY);return[t,w.reduce((s,a)=>s+a[1],0)/w.length]});
  const Wr=inR(WTS),Ar=inR(A);
- line('#cw',[{p:Wr.map(a=>[a[0],kw(a[1])]),c:'var(--mut)',dots:1},{p:Ar.map(a=>[a[0],kw(a[1])]),c:'var(--acc)',line:1,last:1}],n1,x0,x1);
+ const gw=cfg().gw;$('#gwl').hidden=!(gw&&Wr.length);
+ line('#cw',[{p:Wr.map(a=>[a[0],kw(a[1])]),c:'var(--mut)',dots:1},{p:Ar.map(a=>[a[0],kw(a[1])]),c:'var(--acc)',line:1,last:1}].concat(gw&&Wr.length?[{p:[[x0,kw(gw)],[x1,kw(gw)]],c:'var(--c2)',line:1,dash:1}]:[]),n1,x0,x1);
+ if(document.activeElement!==$('#gw'))$('#gw').value=gw?fw(gw):'';
  // waist
  const Wa=inR(L.filter(r=>r.kind==='body'&&r.waist_cm!=null).map(r=>[tOf(r),r.waist_cm]).sort((a,b)=>a[0]-b[0]));
- line('#cs',[{p:Wa.map(a=>[a[0],fl(a[1])]),c:'var(--acc)',line:1,dots:1,last:1}],n1,x0,x1);
+ const pc=p=>p.length?p.map(a=>[a[0],(a[1]/p[0][1]-1)*100]):[];
+ line('#cs',[{p:pc(Ar),c:'var(--acc)',line:1},{p:pc(Wa),c:'var(--c2)',line:1,dots:1,last:1}],v=>n1(v)+'%',x0,x1,'Log weight and waist to compare them.');
+ $('#csl').innerHTML=`<span><i class="sw" style="background:var(--acc)"></i>Weight (7-day avg)${Ar.length?' · now '+fw(Ar[Ar.length-1][1])+' '+uW():''}</span><span><i class="sw" style="background:var(--c2)"></i>Waist${Wa.length?' · now '+fl(Wa[Wa.length-1][1])+' '+uL():' · not logged'}</span><span>Waist falling faster than weight = losing fat</span>`;
  // strength
  const lifts=L.filter(r=>r.kind==='lift'),cnt={};lifts.forEach(r=>cnt[r.exercise_id]=(cnt[r.exercise_id]||0)+1);
  const exs=Object.keys(cnt).map(exById).sort((a,b)=>cnt[b.id]-cnt[a.id]);
@@ -694,6 +774,9 @@ function renderTrends(){
  const ms=mains.map((x,n)=>({x,c:MC[n%MC.length],p:inR(liftsOf(x.id).map(r=>{const t=tOf(r),bw=x.bw?bwAt(t):0;return[t,kw(Math.max(0,...r.sets.map(s=>(s.weight_kg||0)+bw)))]})).filter(a=>a[1]>0)}));
  line('#cml',ms.map(s=>({p:s.p,c:s.c,line:1,dots:1})),v=>Math.round(v),x0,x1,'Log your main lifts to see them here.');
  $('#mll').innerHTML=ms.map(s=>`<span><i class="sw" style="background:${s.c}"></i>${esc(s.x.name)}${s.p.length?' '+Math.round(s.p[s.p.length-1][1]):''}${s.x.bw?' (BW+)':''}</span>`).join('');
+ const rs=mains.filter(x=>!x.time).map((x,n)=>({x,c:MC[mains.indexOf(x)%MC.length],p:inR(liftsOf(x.id).map(r=>{const t=tOf(r),bw=bwAt(t);return[t,bw?best(x,r.sets,bw)/bw:0]})).filter(a=>a[1]>0)}));
+ line('#crs',rs.map(s=>({p:s.p,c:s.c,line:1,dots:1})),v=>v.toFixed(2)+'×',x0,x1,'Needs main lifts plus weigh-ins.');
+ $('#rsl').innerHTML=rs.filter(s=>s.p.length).map(s=>`<span><i class="sw" style="background:${s.c}"></i>${esc(s.x.name)} ${s.p[s.p.length-1][1].toFixed(2)}×</span>`).join('')+(rs.some(s=>s.p.length)?'<span>Rising while weight falls = keeping muscle on a cut</span>':'');
  // weeks
  const weeks=[];for(let d=new Date(wkStart(x0));d.getTime()<=wkStart(now);d.setDate(d.getDate()+7))weeks.push(d.getTime());
  const wi=t=>weeks.indexOf(wkStart(t));
@@ -703,11 +786,12 @@ function renderTrends(){
  bars('#cf',weeks.map((_,i)=>[[ld[i].size,'var(--acc)'],[[...cd[i]].filter(d=>!ld[i].has(d)).length,'var(--c2)']]),weeks[0],weeks[weeks.length-1],v=>Math.round(v),undefined,true);
  const sw=weeks.map(w=>SR.map(([k],j)=>[Object.keys(STR).filter(d=>wkStart(noon(d))===w&&sDone(d,k)).length,j?'var(--c2)':'var(--acc)']));
  bars('#cst',sw,weeks[0],weeks[weeks.length-1],v=>Math.round(v),'No stretching logged in this range yet.',true);
- const vg={},pats=new Set();
- lifts.forEach(r=>{const x=exById(r.exercise_id),i=wi(tOf(r));if(i<0)return;pats.add(x.pattern);(vg[i]??={})[x.pattern]=(vg[i][x.pattern]||0)+vol(x,r.sets,bwAt(tOf(r)))});
- const pl=[...pats].sort(),col=p=>`hsl(${(pl.indexOf(p)*57+165)%360} 50% 50%)`;
- bars('#cv',weeks.map((_,i)=>pl.map(p=>[(vg[i]||{})[p]||0,col(p)])),weeks[0],weeks[weeks.length-1],v=>{v=kw(v);return v>=1e4?Math.round(v/1e3)+'k':Math.round(v).toLocaleString()});
- $('#lg').innerHTML=pl.map(p=>`<span><i class="sw" style="background:${col(p)}"></i>${pretty(p)}</span>`).join('');
+ const vg={};
+ lifts.forEach(r=>{const i=wi(tOf(r));if(i<0)return;const m=musOf(exById(r.exercise_id).pattern);(vg[i]??={})[m]=(vg[i][m]||0)+setsN(r)});
+ const ml=MNAMES().filter(m=>Object.values(vg).some(o=>o[m]));
+ bars('#cv',weeks.map((_,i)=>ml.map(m=>[(vg[i]||{})[m]||0,MCOL(m)])),weeks[0],weeks[weeks.length-1],v=>Math.round(v),undefined,true);
+ $('#lg').innerHTML=ml.map(m=>`<span><i class="sw" style="background:${MCOL(m)}"></i>${m}</span>`).join('');
+ renderMuscles(now);
  // pace
  const runs=inR(L.filter(r=>r.kind==='cardio'&&r.activity==='run'&&r.distance_m>0).map(r=>[tOf(r),r.duration_s/60/(r.distance_m/KM())]).sort((a,b)=>a[0]-b[0]));
  line('#cp',[{p:runs,c:'var(--acc)',line:1,dots:1,last:1}],v=>mmss(v*60),x0,x1);
@@ -718,7 +802,7 @@ function renderTrends(){
  else{$('#kh').textContent='Calories — weekly average of logged days';bars('#ck',weeks.map(w=>{const v=days.filter(k=>wkStart(noon(k))===w&&NUT[k]).map(k=>NUT[k].kcal);return[[v.length?v.reduce((s,x)=>s+x,0)/v.length:0,'var(--acc)']]}),weeks[0],weeks[weeks.length-1],v=>Math.round(v))}
  const avgK=k=>{const v=logged.filter(r=>r[k]!=null);return v.length?Math.round(v.reduce((s,r)=>s+r[k],0)/v.length):null};
  $('#ka').textContent=logged.length?`Average over ${logged.length} logged days: ${avgK('kcal')} kcal`+['protein_g','carbs_g','fat_g'].map((k,i)=>avgK(k)!=null?` · ${'PCF'[i]}${avgK(k)}`:'').join(''):'No calories logged in this range.';
- renderInsights(now,x0,exs,dir);
+ renderInsights(now,x0,exs,dir);renderReport(now);renderHabits();
  // summary cards
  const c=[];
  if(Ar.length>1){const d=kw(Ar[Ar.length-1][1]-Ar[0][1]);c.push(card('Weight',sgn(d)+' '+uW(),'7-day avg, '+since,tone(d,dir,.2)))}else c.push(card('Weight','–','Need 2+ weigh-ins in range'));
@@ -733,6 +817,7 @@ function renderTrends(){
 const mainLifts=()=>{const s=[];WEEK.forEach(k=>((TPL.days[k]||{}).items||[]).forEach(x=>{if(x.main&&!s.includes(x.ex_ids[0]))s.push(x.ex_ids[0])}));return s.map(exById)};
 // ---------- insights ----------
 const slope=p=>{const n=p.length;if(n<2)return null;const mx=p.reduce((s,a)=>s+a[0],0)/n,my=p.reduce((s,a)=>s+a[1],0)/n;let nu=0,de=0;p.forEach(([x,y])=>{nu+=(x-mx)*(y-my);de+=(x-mx)**2});return de?nu/de:null};
+const vIn2=(a,ps)=>L.filter(r=>r.kind==='lift'&&tOf(r)>=a&&ps.includes(exById(r.exercise_id).pattern)).reduce((s,r)=>s+setsN(r),0);
 function renderInsights(now,x0,exs,dir){
  const out=[],w4=now-28*DAY,u=uW();
  // weight rate (regression over last 4 weeks of weigh-ins)
@@ -755,6 +840,22 @@ function renderInsights(now,x0,exs,dir){
  if(pd.length>=3&&bw){const ap=pd.reduce((s,r)=>s+r.protein_g,0)/pd.length,perLb=ap/(bw*LB);
   const tg=Math.round(bw*LB*.8);
   out.push(`Protein averages <b>${Math.round(ap)} g/day ≈ ${perLb.toFixed(2)} g per lb</b> of body weight. Your target is ~0.8 g/lb ≈ ${tg} g${perLb<.72?`, so add about ${Math.round(tg-ap)} g/day.`:'. On target.'}`)}
+ // recomp: waist vs weight over the last 8 weeks
+ const wm=L.filter(r=>r.kind==='body'&&r.waist_cm!=null&&tOf(r)>=now-56*DAY).map(r=>[tOf(r),r.waist_cm]).sort((a,b)=>a[0]-b[0]);
+ if(wm.length>=2&&wm[wm.length-1][0]-wm[0][0]>=14*DAY){const a=wm[0],b=wm[wm.length-1],wa=avgNear(a[0]),wb=avgNear(b[0]);
+  if(wa&&wb){const dw=b[1]-a[1],pct=(wb/wa-1)*100,wks=Math.round((b[0]-a[0])/7/DAY),W=`waist ${sgn(imp()?dw/2.54:dw)} ${uL()}`,P=`weight ${sgn(kw(wb-wa))} ${u} (${sgn(pct)}%)`;
+   const dn=dw<=-1,up=dw>=1,flat=Math.abs(pct)<1,cap=t=>t[0].toUpperCase()+t.slice(1);
+   out.push(dn&&flat?`<b style="color:var(--good)">Recomp signal:</b> ${W} while ${P} held steady over ${wks} weeks. You’re likely losing fat and keeping or building muscle.`
+    :dn&&pct<=-1?`<b>Fat loss confirmed:</b> ${W} and ${P} over ${wks} weeks. The loss is coming off your middle.`
+    :up&&pct>=1?`${cap(W)} with ${P} over ${wks} weeks: some of the gain is fat.${dir>0?' If bulking, trim ~200 kcal/day.':''}`
+    :!dn&&!up&&pct<=-1?`${cap(P)} but waist unchanged over ${wks} weeks. Early losses are often water; keep measuring weekly.`
+    :up&&flat?`Waist ${sgn(imp()?dw/2.54:dw)} ${uL()} while weight held steady. Check you measure the same way each time (at the navel, morning, relaxed).`
+    :`Waist and weight both steady over ${wks} weeks (${W}, ${P}).`)}}
+ else if(WTS.length>=4)out.push('Measure your waist once a week (at the navel, morning, relaxed). With weight, it shows whether you’re losing fat or muscle.');
+ // strength relative to body weight (main lifts, this range)
+ const rel=mainLifts().filter(x=>!x.time).map(x=>{const h=liftsOf(x.id).filter(r=>tOf(r)>=x0&&bwAt(tOf(r)));if(h.length<2)return null;const f=r=>best(x,r.sets,bwAt(tOf(r)))/bwAt(tOf(r)),a=f(h[0]),b=f(h[h.length-1]);return a>0?{x,a,b}:null}).filter(Boolean);
+ if(rel.length){const m=rel.reduce((s,r)=>s+(r.b/r.a-1),0)/rel.length*100,bst=rel.sort((p,q)=>q.b/q.a-p.b/p.a)[0];
+  out.push(`Strength relative to body weight: <b>${sgn(m)}%</b> on average across ${rel.length} main lift${rel.length>1?'s':''} (best: ${esc(bst.x.name)} ${bst.a.toFixed(2)}× → ${bst.b.toFixed(2)}× body weight).${dir<0&&m>=0?' Holding or gaining this on a cut means you’re keeping muscle.':dir<0&&m<-5?' Dropping on a cut: keep protein high and don’t cut faster than ~1%/week.':''}`)}
  // running vs lower-body strength: lower main lifts dropped 2 sessions in a row while running > 15 mi/week
  const runMi=L.filter(r=>r.kind==='cardio'&&r.activity==='run'&&tOf(r)>=now-7*DAY).reduce((s,r)=>s+(r.distance_m||0),0)/1609.344;
  const dropping=mainLifts().filter(x=>LOWER.has(x.pattern)).filter(x=>{const h=liftsOf(x.id).slice(-3).map(r=>best(x,r.sets,bwAt(tOf(r))));return h.length===3&&h[2]<h[1]&&h[1]<h[0]});
@@ -767,15 +868,18 @@ function renderInsights(now,x0,exs,dir){
  const top=prog.filter(p=>p.ch>0).sort((a,b)=>b.ch-a.ch)[0];
  if(top)out.push(`Most improved: <b>${esc(top.x.name)}</b>, ${top.x.time?'longest hold':'est. 1RM'} up ${Math.round(top.ch*100)}% (${fmtBest(top.x,top.b[0])} → ${fmtBest(top.x,top.b[top.b.length-1])}).`);
  const stalled=exs.filter(x=>{const h=liftsOf(x.id).filter(r=>tOf(r)>=now-42*DAY);if(h.length<3)return false;const l3=h.slice(-3).map(r=>best(x,r.sets,bwAt(tOf(r))));return Math.max(l3[1],l3[2])<=l3[0]*1.005});
- if(stalled.length)out.push(`No progress in the last 3 sessions: <b>${stalled.map(x=>esc(x.name)).join(', ')}</b>. Try adding 1 rep per set, or the smallest weight jump, next time.`);
+ if(stalled.length>=3)out.push(`<b style="color:var(--warn)">Consider a deload week.</b> ${stalled.length} lifts stalled at once (${stalled.map(x=>esc(x.name)).join(', ')}). That usually means accumulated fatigue: do the same exercises for a week at ~half the sets and ~10% lighter, then resume.`);
+ else if(stalled.length)out.push(`No progress in the last 3 sessions: <b>${stalled.map(x=>esc(x.name)).join(', ')}</b>. Try adding 1 rep per set, or the smallest weight jump, next time.`);
  // training frequency vs previous period
  const len=now-x0,wdays=(a,b)=>new Set(L.filter(r=>(r.kind==='lift'||r.kind==='cardio')&&tOf(r)>=a&&tOf(r)<b).map(dOf)).size;
  const cur=wdays(x0,now+1),prev=wdays(x0-len,x0);
  if(RNG&&(cur||prev)){const pw=v=>n1(v/(len/7/DAY));out.push(`Training: <b>${pw(cur)} workout days/week</b>${prev?`, vs ${pw(prev)} in the ${RNG} days before`:''}.`)}
  // volume last 4 weeks vs prior 4
- const vIn=(a,b)=>L.filter(r=>r.kind==='lift'&&tOf(r)>=a&&tOf(r)<b).reduce((s,r)=>{const x=exById(r.exercise_id);return s+vol(x,r.sets,bwAt(tOf(r)))},0);
+ const vIn=(a,b)=>L.filter(r=>r.kind==='lift'&&tOf(r)>=a&&tOf(r)<b).reduce((s,r)=>s+setsN(r),0);
  const v1=vIn(w4,now+1),v0=vIn(w4-28*DAY,w4);
- if(v1&&v0)out.push(`Lifting volume, last 4 weeks vs the 4 before: <b>${sgn((v1-v0)/v0*100,0)}%</b> (${fmtV(v1)} vs ${fmtV(v0)}).`);
+ if(v1&&v0)out.push(`Lifting sets, last 4 weeks vs the 4 before: <b>${sgn((v1-v0)/v0*100,0)}%</b> (${v1} vs ${v0} sets).`);
+ const low=MUS.filter(([m,ps,lo])=>lo>=8&&L.some(r=>r.kind==='lift'&&tOf(r)>=w4&&ps.includes(exById(r.exercise_id).pattern))).filter(([m,ps,lo])=>vIn2(w4,ps)/4<lo*.6).map(a=>a[0]);
+ if(low.length)out.push(`Low weekly sets for <b>${low.join(', ')}</b> (under ~60% of the typical range). Fine if intentional; otherwise add a set or two for those muscles.`);
  // stretching adherence
  const sd=[...Array(28)].map((_,i)=>ymd(new Date(now-i*DAY))),am=sd.filter(d=>sDone(d,'morning_done')).length,pm=sd.filter(d=>sDone(d,'night_done')).length;
  if(am||pm)out.push(`Stretching, last 4 weeks: <b>morning ${am}/28, night ${pm}/28</b>. The target of 5/week is 20/28${am>=20&&pm>=20?'. Both on target.':'.'}`);
@@ -934,6 +1038,9 @@ $('#draft').onclick=e=>{const b=e.target.closest('[data-set]');if(b){draft.sets.
 $('#saveL').onclick=async()=>{await commitLift();await render()};
 
 // trends controls
+{const o={car:0,food:0,...(ls('tsec')||{})};$$('.ts').forEach(d=>{d.open=o[d.dataset.ts]!==0;d.addEventListener('toggle',()=>{const s=ls('tsec')||{};s[d.dataset.ts]=d.open?1:0;ls('tsec',s)})})}
+$('#hmk').onclick=e=>{const b=e.target.closest('button');if(!b)return;HMK=b.dataset.v;ls('hmk',HMK);renderHabits()};
+$('#gw').onchange=()=>{const v=parseNum($('#gw').value);setCfg({gw:v&&v>0?toKg(v):undefined});render()};
 $('#rng').onclick=e=>{const b=e.target.closest('button');if(!b)return;RNG=+b.dataset.v;ls('rng',RNG);renderTrends()};
 $('#sx').onchange=()=>{ls('sx',$('#sx').value);renderTrends()};
 
