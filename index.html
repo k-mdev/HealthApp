@@ -253,7 +253,7 @@ nav button{font-size:10.5px}
 <details class="ts" data-ts="car"><summary>Cardio</summary>
 <h3>Run pace (min per <span class="u-d"></span>, lower is faster)</h3><div id="cp"></div></details>
 <details class="ts" data-ts="food"><summary>Food</summary>
-<h3 id="kh">Calories</h3><div id="ck"></div><div class="sub" id="ka"></div></details></section>
+<h3 id="kh">Calories</h3><div id="ck"></div><div class="legend" id="ckl"></div><div class="sub" id="ka"></div></details></section>
 
 <section id="sync">
 <div class="card"><b id="syncHead" style="font-size:18px">…</b><small id="syncSub"></small></div>
@@ -684,7 +684,7 @@ function line(el,series,fy,xl,xh,msg='No data in this range yet.'){
  const pts=series.flatMap(s=>s.p);if(!pts.length){$(el).innerHTML=`<p class="sub">${msg}</p>`;return}
  const ys=pts.map(a=>a[1]),[yl,yh]=nice(Math.min(...ys),Math.max(...ys)),f=frame(yl,yh,xl,xh,fy);let b=f.g;
  series.forEach(s=>{const P=s.p.map(a=>[f.sx(a[0]),f.sy(a[1])]);
-  if(s.line&&P.length>1)b+=`<path d="${P.map((a,i)=>(i?'L':'M')+a[0].toFixed(1)+' '+a[1].toFixed(1)).join('')}" style="fill:none;stroke:${s.c};stroke-width:${s.dash?1.6:2.2};stroke-linejoin:round${s.dash?';stroke-dasharray:5 4':''}"/>`;
+  if(s.line&&P.length>1)b+=`<path d="${P.map((a,i)=>(i&&!(s.gap&&s.p[i][0]-s.p[i-1][0]>s.gap)?'L':'M')+a[0].toFixed(1)+' '+a[1].toFixed(1)).join('')}" style="fill:none;stroke:${s.c};stroke-width:${s.dash?1.6:2.2};stroke-linejoin:round${s.dash?';stroke-dasharray:5 4':''}"/>`;
   if(s.dots||P.length===1)b+=P.map(a=>`<circle cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" r="2.6" style="fill:${s.c}"/>`).join('');
   if(s.last&&P.length){const a=P[P.length-1],v=s.p[s.p.length-1][1];b+=`<text x="${Math.min(a[0],310).toFixed(1)}" y="${Math.max(a[1]-7,9).toFixed(1)}" text-anchor="end" style="fill:${s.c};font-weight:700;font-size:11px;stroke:var(--bg);stroke-width:3px;paint-order:stroke">${fy(v)}</text>`}});
  $(el).innerHTML=svg(b)}
@@ -850,8 +850,13 @@ function renderTrends(){
  // calories
  const span=Math.round((x1-x0)/DAY),days=[];for(let i=Math.min(span,365);i>=0;i--)days.push(ymd(new Date(now-i*DAY)));
  const logged=days.map(k=>NUT[k]).filter(Boolean);
- if(span<=92){$('#kh').textContent='Calories per day';bars('#ck',days.map(k=>[[NUT[k]?NUT[k].kcal:0,'var(--acc)']]),noon(days[0]),noon(days[days.length-1]),v=>Math.round(v))}
- else{$('#kh').textContent='Calories — weekly average of logged days';bars('#ck',weeks.map(w=>{const v=days.filter(k=>wkStart(noon(k))===w&&NUT[k]).map(k=>NUT[k].kcal);return[[v.length?v.reduce((s,x)=>s+x,0)/v.length:0,'var(--acc)']]}),weeks[0],weeks[weeks.length-1],v=>Math.round(v))}
+ // logged days only (an unlogged day is unknown, not zero); the line breaks over long gaps
+ const daily=span<=92,kp=daily?days.filter(k=>NUT[k]&&NUT[k].kcal).map(k=>[noon(k),NUT[k].kcal])
+  :weeks.map(w=>{const v=days.filter(k=>wkStart(noon(k))===w&&NUT[k]&&NUT[k].kcal).map(k=>NUT[k].kcal);return v.length?[w,v.reduce((s,x)=>s+x,0)/v.length]:null}).filter(Boolean);
+ const kx0=daily?noon(days[0]):weeks[0],kx1=daily?noon(days[days.length-1]):weeks[weeks.length-1],kt=cfg().kt;
+ $('#kh').textContent=daily?'Calories per day':'Calories — weekly average of logged days';
+ line('#ck',[{p:kp,c:'var(--acc)',line:1,dots:1,last:1,gap:(daily?7:14)*DAY+DAY/2}].concat(kt&&kp.length?[{p:[[kx0,kt],[kx1,kt]],c:'var(--c2)',line:1,dash:1}]:[]),v=>Math.round(v).toLocaleString(),kx0,kx1);
+ $('#ckl').innerHTML=kt&&kp.length?`<span><i class="sw" style="background:var(--acc)"></i>Eaten</span><span><i class="sw" style="background:var(--c2)"></i>Target ${kt.toLocaleString()}</span>`:'';
  const avgK=k=>{const v=logged.filter(r=>r[k]!=null);return v.length?Math.round(v.reduce((s,r)=>s+r[k],0)/v.length):null};
  $('#ka').textContent=logged.length?`Average over ${logged.length} logged days: ${avgK('kcal')} kcal`+['protein_g','carbs_g','fat_g'].map((k,i)=>avgK(k)!=null?` · ${'PCF'[i]}${avgK(k)}`:'').join(''):'No calories logged in this range.';
  renderInsights(now,x0,exs,dir);renderReport(now);renderCut(now);renderHabits();
