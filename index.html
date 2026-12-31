@@ -55,6 +55,7 @@ li>span:first-child{flex:1;min-width:0}
 li .r{color:var(--mut);text-align:right}
 li.empty{color:var(--mut)}
 li[data-day]{cursor:pointer}
+.miss{margin:0 0 12px;padding:10px 12px;border-color:var(--warn)}.miss>div:first-child{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:600}.miss .mrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .x{background:none;border:0;color:var(--mut);font-size:16px;width:36px;height:36px;margin:-6px -8px -6px 0;flex:none;border-radius:8px}
 .step{display:flex;gap:5px}
 .step input{text-align:center;min-width:0;padding-left:4px;padding-right:4px}
@@ -158,6 +159,7 @@ nav button{font-size:10.5px}
 <main>
 
 <section id="today">
+<div class="card miss" id="miss" hidden></div>
 <div class="mini">
 <button class="tog" data-sw="morning_done"><span class="ck">✓</span><span><b>AM mobility</b><small>~10 min</small></span><span class="sk"></span></button>
 <button class="tog" data-sw="night_done"><span class="ck">✓</span><span><b>PM stretch</b><small>~8 min</small></span><span class="sk"></span></button></div>
@@ -253,7 +255,7 @@ nav button{font-size:10.5px}
 <h3>Stretching days per week</h3><div id="cst"></div>
 <div class="legend"><span><i class="sw" style="background:var(--acc)"></i>Morning</span><span><i class="sw" style="background:var(--c2)"></i>Night</span><span>Target 5 + 5</span></div></details>
 <details class="ts" data-ts="car"><summary>Cardio</summary>
-<h3>Run pace (min per <span class="u-d"></span>, lower is faster)</h3><div id="cp"></div></details>
+<h3>Run pace (min per <span class="u-d"></span>, lower is faster)</h3><div id="cp"></div><div class="sub" id="cpl"></div></details>
 <details class="ts" data-ts="food"><summary>Food</summary>
 <h3 id="kh">Calories</h3><div id="ck"></div><div class="legend" id="ckl"></div><div class="sub" id="ka"></div></details></section>
 
@@ -613,7 +615,18 @@ async function commitItem(d,i){
 async function flushOld(){for(const d of Object.keys(T)){if(d>=today())continue;const S=T[d];for(const i in S.items||{}){const st=S.items[i];if(!st.rec&&st.sets.some(s=>s.done))await commitItem(d,+i)}delete T[d]}saveT()}
 const setVal=(d,k,f,v)=>{const[i,j]=k.split(':').map(Number),st=tday(d).items[i];st.sets.forEach((s,n)=>{if(n===j||(n>j&&!s.done))s[f]=v})};  // edits flow to later unchecked sets
 
+// yesterday's gaps, one tap each. Only kinds already in use are nagged about; × hides it for the day.
+let BACK=false;
+function renderMiss(){
+ const el=$('#miss'),y=prevDay(today()),used=f=>L.some(r=>f(r)&&dOf(r)<y),b=(t,a)=>`<button class="chip" ${a}>${t}</button>`,o=[];
+ if(!Dpin&&ls('missx')!==y){
+  if(!NUT[y]&&used(r=>r.kind==='nutrition'))o.push(b('Food','data-miss="food"'));
+  if(required(y)&&!gymDay(y)&&!skipped(y)&&used(r=>r.kind==='lift'||r.kind==='cardio'))o.push(b(esc(tplDay(y).name),'data-miss="gym"'));
+  if(used(r=>r.kind==='stretch'))SR.forEach(([k,,ab])=>{if(!sDone(y,k))o.push(b(ab+' stretch ✓',`data-sw="${k}" data-sd="${y}"`))})}
+ el.hidden=!o.length;
+ el.innerHTML=o.length?`<div><span>Not logged yesterday (${new Date(noon(y)).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'})})</span><button class="x" data-miss="x" aria-label="Hide until tomorrow">✕</button></div><div class="mrow">${o.join('')}</div>`:''}
 function renderToday(){
+ renderMiss();
  const bt=L.filter(r=>r.kind==='body'&&dOf(r)===D&&r.weight_kg!=null).sort(byT).pop();
  $('#qwl').innerHTML=bt?`Weight · <b class="pr">${fw(bt.weight_kg)} ${uW()} logged ✓</b>`:`Weight (${uW()})${Dpin?' for '+fdate(D):''}`;
  $('#qw').placeholder=WTS.length?fw(WTS[WTS.length-1][1]):'';
@@ -678,17 +691,17 @@ $('#tplEd').addEventListener('change',e=>{
 // ---------- charts (inline SVG) ----------
 const nice=(lo,hi)=>{const m=(lo+hi)/2,s=Math.max(hi-lo,Math.abs(m)*.04,1)*.62;return[Math.min(lo,m-s),Math.max(hi,m+s)].map((v,i)=>v+(i?1:-1)*s*.15)};
 const svg=b=>`<svg viewBox="0 0 320 172" role="img" style="width:100%;font-size:10px;display:block">${b}</svg>`;
-function frame(yl,yh,xl,xh,fy){
+function frame(yl,yh,xl,xh,fy,lx=[xl,xh]){
  const sx=x=>40+(x-xl)/((xh-xl)||1)*270,sy=y=>150-(y-yl)/((yh-yl)||1)*140;let g='';
  for(let i=0;i<=3;i++){const v=yl+(yh-yl)*i/3,y=sy(v).toFixed(1);g+=`<line x1="40" x2="310" y1="${y}" y2="${y}" style="stroke:var(--line)"/><text x="36" y="${(+y+3).toFixed(1)}" text-anchor="end">${fy(v)}</text>`}
- return{sx,sy,g:g+`<text x="40" y="166">${fd(xl)}</text><text x="310" y="166" text-anchor="end">${fd(xh)}</text>`}}
-function line(el,series,fy,xl,xh,msg='No data in this range yet.'){
+ return{sx,sy,g:g+`<text x="40" y="166">${fd(lx[0])}</text>${lx[1]-lx[0]>DAY/2?`<text x="310" y="166" text-anchor="end">${fd(lx[1])}</text>`:''}`}}
+function line(el,series,fy,xl,xh,msg='No data in this range yet.',lx){
  const pts=series.flatMap(s=>s.p);if(!pts.length){$(el).innerHTML=`<p class="sub">${msg}</p>`;return}
- const ys=pts.map(a=>a[1]),[yl,yh]=nice(Math.min(...ys),Math.max(...ys)),f=frame(yl,yh,xl,xh,fy);let b=f.g;
+ const ys=pts.map(a=>a[1]),[yl,yh]=nice(Math.min(...ys),Math.max(...ys)),f=frame(yl,yh,xl,xh,fy,lx);let b=f.g;
  series.forEach(s=>{const P=s.p.map(a=>[f.sx(a[0]),f.sy(a[1])]);
   if(s.line&&P.length>1)b+=`<path d="${P.map((a,i)=>(i&&!(s.gap&&s.p[i][0]-s.p[i-1][0]>s.gap)?'L':'M')+a[0].toFixed(1)+' '+a[1].toFixed(1)).join('')}" style="fill:none;stroke:${s.c};stroke-width:${s.dash?1.6:2.2};stroke-linejoin:round${s.dash?';stroke-dasharray:5 4':''}"/>`;
-  if(s.dots||P.length===1)b+=P.map(a=>`<circle cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" r="2.6" style="fill:${s.c}"/>`).join('');
-  if(s.last&&P.length){const a=P[P.length-1],v=s.p[s.p.length-1][1];b+=`<text x="${Math.min(a[0],310).toFixed(1)}" y="${Math.max(a[1]-7,9).toFixed(1)}" text-anchor="end" style="fill:${s.c};font-weight:700;font-size:11px;stroke:var(--bg);stroke-width:3px;paint-order:stroke">${fy(v)}</text>`}});
+  if(s.dots||P.length===1)b+=P.map((a,i)=>`<circle cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" r="${s.r?s.r[i].toFixed(1):2.6}" style="fill:${s.c}"/>`).join('');
+  if(s.last&&P.length){const a=P[P.length-1],v=s.p[s.p.length-1][1];b+=`<text x="${Math.min(a[0],310).toFixed(1)}" y="${(P.length>1&&P[P.length-2][1]<a[1]-4&&a[1]<130?a[1]+17:Math.max(a[1]-8,9)).toFixed(1)}" text-anchor="end" style="fill:${s.c};font-weight:700;font-size:11px;stroke:var(--bg);stroke-width:3px;paint-order:stroke">${fy(v)}</text>`}});
  $(el).innerHTML=svg(b)}
 function bars(el,cols,xl,xh,fy,msg='No data in this range yet.',int=false){
  if(!cols.some(c=>c.some(a=>a[0]>0))){$(el).innerHTML=`<p class="sub">${msg}</p>`;return}
@@ -710,11 +723,19 @@ function renderMuscles(now){const l=L.filter(r=>r.kind==='lift'),f=l.length?Math
  $('#smu').innerHTML=rows.map(([m,,lo,hi])=>{const v=(mc[m]||0)/wk;return`<div class="mb"><span>${m}</span><i><b style="width:${Math.min(v/X,1)*100}%;background:${hi&&v<lo?'var(--warn)':'var(--acc)'}"></b>${hi?`<u style="left:${lo/X*100}%;width:${(hi-lo)/X*100}%"></u>`:''}</i><span>${n1(v)}</span></div>`}).join('')+
   `<p class="sub">Dashed band = a typical range for growth. Amber = below it. Each set counts for its main muscle only${wk<4?`; averaged over ${wk} week${wk>1?'s':''} so far`:''}.</p>`}
 // weight trend in kg/week from the last 4 weeks of weigh-ins (null if too little data)
+// waist change: average of the first 2 weeks of readings vs the last 2 weeks, so one bloated morning can't flip it.
+// Needs 2+ readings at each end, 4+ weeks apart; weight is averaged over the same two windows.
+function waistTrend(now,span){const m=L.filter(r=>r.kind==='body'&&r.waist_cm!=null&&tOf(r)>=now-span*DAY).map(r=>[tOf(r),r.waist_cm]).sort((a,b)=>a[0]-b[0]);
+ if(m.length<4)return null;const t0=m[0][0],t1=m[m.length-1][0];if(t1-t0<28*DAY)return null;
+ const mean=p=>p.reduce((s,a)=>s+a[1],0)/p.length,A=m.filter(a=>a[0]<=t0+14*DAY),B=m.filter(a=>a[0]>=t1-14*DAY);if(A.length<2||B.length<2)return null;
+ const wa=WTS.filter(a=>a[0]>=t0-DAY&&a[0]<=t0+14*DAY),wb=WTS.filter(a=>a[0]>=t1-14*DAY&&a[0]<=t1+DAY);
+ return{dw:mean(B)-mean(A),wa:wa.length?mean(wa):null,wb:wb.length?mean(wb):null,wks:Math.round((t1-t0)/7/DAY)}}
 function wRate(now){const wp=WTS.filter(a=>a[0]>=now-28*DAY),span=wp.length?(wp[wp.length-1][0]-wp[0][0])/DAY:0;return wp.length>=4&&span>=10?slope(wp.map(([t,v])=>[t/DAY,v]))*7:null}
 const avgNear=t=>{const w=WTS.filter(a=>a[0]<=t+DAY&&a[0]>t-7*DAY);return w.length?w.reduce((s,a)=>s+a[1],0)/w.length:null};
 function goalEta(now){const gw=cfg().gw,cur=avgNear(now)??(WTS.length?WTS[WTS.length-1][1]:null);if(!gw)return null;if(cur==null)return{txt:'–',sub:'Goal '+fw(gw)+' '+uW()+' · log a weigh-in'};
  const diff=gw-cur,r=wRate(now);if(Math.abs(diff)<.3)return{txt:'Reached 🎉',sub:'Goal '+fw(gw)+' '+uW()};
  const sub=`${sgn(kw(diff))} ${uW()} to ${fw(gw)}`;if(r==null)return{txt:'–',sub:sub+' · need more weigh-ins'};
+ const w28=WTS.filter(a=>a[0]>=now-28*DAY),sp=Math.floor((w28[w28.length-1][0]-w28[0][0])/DAY);if(sp<20)return{txt:'–',sub:`${sub} · needs 3 weeks of weigh-ins (have ${sp} days)`};
  if(r*diff<=0||Math.abs(r)<.02)return{txt:'Not moving',sub:sub+' · trend is flat or the other way'};
  const wk=diff/r;return{txt:wk>104?'2+ years':'~'+fd(now+wk*7*DAY),sub:`${sub} · ${Math.round(wk)} wk at ${sgn(kw(r))}/wk`}}
 // ---------- cut check: weekly hold / drop / add calories ----------
@@ -730,8 +751,7 @@ function renderCut(now){const c=cfg(),kt=c.kt,el=$('#cutc'),LBW=v=>v*LB,ul=uW();
  const since=c.ktAt?Math.floor((now-c.ktAt)/DAY):null,wait=since!=null&&since<14;
  const hol=d7.some(d=>/-(12-2[4-6]|12-31|01-01)$/.test(d)),skip=c.skipUntil&&now<c.skipUntil;
  const drop=mainLifts().filter(x=>!x.time).filter(x=>{const h=liftsOf(x.id).filter(q=>tOf(q)>=now-21*DAY).slice(-3).map(q=>best(x,q.sets,bwAt(tOf(q))));return h.length===3&&h[2]<h[1]&&h[1]<h[0]});
- const wm=L.filter(x=>x.kind==='body'&&x.waist_cm!=null&&tOf(x)>=now-35*DAY).map(x=>[tOf(x),x.waist_cm]).sort((a,b)=>a[0]-b[0]);
- const waistDn=wm.length>=2&&wm[wm.length-1][0]-wm[0][0]>=14*DAY&&wm[wm.length-1][1]-wm[0][1]<=-1;
+ const wt=waistTrend(now,42),waistDn=!!wt&&wt.dw<=-1;
  const m=maint(now),fr=v=>v==null?'–':sgn(kw(v))+' '+ul+'/wk';
  // verdict
  let v,col,why,sug=null;
@@ -754,7 +774,7 @@ function renderCut(now){const c=cfg(),kt=c.kt,el=$('#cutc'),LBW=v=>v*LB,ul=uW();
   [morn>=5?ok:no,`Morning weigh-ins this week: <b>${morn}/7</b>`],
   [!kt?dot:food.length>=5&&over<2?ok:no,`Food logged: <b>${food.length}/7</b> days${kt?` · ${over} over target`:''}`],
   [drop.length?no:ok,drop.length?`Strength dropping: ${drop.map(x=>esc(x.name)).join(', ')}`:'Main lifts holding'],
-  [dot,`Waist: ${wm.length>=2?(waistDn?'down over the last month':'no clear drop over the last month'):'log weekly to help this check'}`],
+  [dot,`Waist: ${wt?(waistDn?'down over the last month':'no clear drop over the last month'):'needs weekly readings for 4+ weeks'}`],
   [dot,`Target: <b>${kt?kt.toLocaleString()+' kcal':'not set'}</b>${c.ktAt?` since ${fd(c.ktAt)}`:''}${m?` · maintenance ≈${r25(m).toLocaleString()}`:''}`]];
  el.innerHTML=`<div class="card cut"><div class="vd" style="color:${col}">${v}</div><small style="font-size:14px;line-height:1.4">${why}</small>
   ${sug?`<button class="ab" data-ktset="${sug}">Set target to ${sug.toLocaleString()} kcal</button>`:''}
@@ -847,8 +867,9 @@ function renderTrends(){
  $('#lg').innerHTML=ml.map(m=>`<span><i class="sw" style="background:${MCOL(m)}"></i>${m}</span>`).join('');
  renderMuscles(now);
  // pace
- const runs=inR(L.filter(r=>r.kind==='cardio'&&r.activity==='run'&&r.distance_m>0).map(r=>[tOf(r),r.duration_s/60/(r.distance_m/KM())]).sort((a,b)=>a[0]-b[0]));
- line('#cp',[{p:runs,c:'var(--acc)',line:1,dots:1,last:1}],v=>mmss(v*60),x0,x1);
+ const runs=inR(L.filter(r=>r.kind==='cardio'&&r.activity==='run'&&r.distance_m>0).map(r=>[tOf(r),r.duration_s/60/(r.distance_m/KM()),r.distance_m]).sort((a,b)=>a[0]-b[0])),rn=runs.length,far=Math.max(...runs.map(r=>r[2]));
+ line('#cp',[{p:runs.map((r,i)=>[i,r[1]]),r:runs.map(r=>(rn>40?.6:1)*(1.6+4.4*Math.sqrt(r[2]/far))),c:'var(--acc)',line:1,dots:1,last:1}],v=>mmss(v*60),0,rn-1,undefined,rn?[runs[0][0],runs[rn-1][0]]:undefined);
+ $('#cpl').textContent=rn>1?'One dot per run, evenly spaced. Bigger dot = longer run.':'';
  // calories
  const span=Math.round((x1-x0)/DAY),days=[];for(let i=Math.min(span,365);i>=0;i--)days.push(ymd(new Date(now-i*DAY)));
  const logged=days.map(k=>NUT[k]).filter(Boolean);
@@ -866,13 +887,16 @@ function renderTrends(){
  const c=[];
  if(Ar.length>1){const d=kw(Ar[Ar.length-1][1]-Ar[0][1]);c.push(card('Weight',sgn(d)+' '+uW(),'7-day avg, '+since,tone(d,dir,.2)))}else c.push(card('Weight','–','Need 2+ weigh-ins in range'));
  if(Wa.length>1){const d=imp()?(Wa[Wa.length-1][1]-Wa[0][1])/2.54:Wa[Wa.length-1][1]-Wa[0][1];c.push(card('Waist',sgn(d)+' '+uL(),since,tone(d,-1,.1)))}else c.push(card('Waist','–','Need 2+ measurements'));
- const ch=exs.map(x=>{const h=liftsOf(x.id).filter(r=>tOf(r)>=x0);if(h.length<2)return null;const a=best(x,h[0].sets,bwAt(tOf(h[0]))),b=best(x,h[h.length-1].sets,bwAt(tOf(h[h.length-1])));return a>0?(b-a)/a:null}).filter(v=>v!=null);
- if(ch.length){const m=ch.reduce((s,v)=>s+v,0)/ch.length*100;c.push(card('Strength',sgn(m,0)+'%',`avg est. 1RM change, ${ch.length} lift${ch.length>1?'s':''}`,tone(m,1,.5)))}else c.push(card('Strength','–','Repeat a lift 2+ times in range'));
+ const ch=exs.map(x=>liftGain(x,liftsOf(x.id).filter(r=>tOf(r)>=x0))).filter(Boolean).map(g=>g.ch);
+ if(ch.length){const m=ch.reduce((s,v)=>s+v,0)/ch.length*100;c.push(card('Strength',sgn(m,0)+'%',`avg est. 1RM change, ${ch.length} lift${ch.length>1?'s':''}`,tone(m,1,.5)))}else c.push(card('Strength','–','Repeat a lift 3+ times in range'));
  const wd=new Set(L.filter(r=>(r.kind==='lift'||r.kind==='cardio')&&tOf(r)>=x0).map(dOf)).size,nw=Math.max(1,(x1-Math.max(x0,first))/(7*DAY));
  c.push(card('Workout days',wd,`${n1(wd/nw)} per week, ${since}`));
  $('#cards').innerHTML=c.join('');
 }
 
+// gain over a set of sessions: best of the first two vs best of the last two (3+ sessions). A >50% jump means the
+// starting weight was a guess, not a baseline, so it is not reported as progress.
+function liftGain(x,h){if(h.length<3)return null;const b=h.map(r=>best(x,r.sets,bwAt(tOf(r)))),a=Math.max(b[0],b[1]),z=h.length>3?Math.max(...b.slice(-2)):b[2],ch=a>0?(z-a)/a:null;return ch==null||ch>.5?null:{a,z,ch}}
 const mainLifts=()=>{const s=[];WEEK.forEach(k=>((TPL.days[k]||{}).items||[]).forEach(x=>{if(x.main&&!s.includes(x.ex_ids[0]))s.push(x.ex_ids[0])}));return s.map(exById)};
 // ---------- insights ----------
 const slope=p=>{const n=p.length;if(n<2)return null;const mx=p.reduce((s,a)=>s+a[0],0)/n,my=p.reduce((s,a)=>s+a[1],0)/n;let nu=0,de=0;p.forEach(([x,y])=>{nu+=(x-mx)*(y-my);de+=(x-mx)**2});return de?nu/de:null};
@@ -885,7 +909,7 @@ function renderInsights(now,x0,exs,dir){
  if(wp.length>=4&&span>=10){
   rate=slope(wp.map(([t,v])=>[t/DAY,v]))*7;const curW=wp.slice(-3).reduce((s,a)=>s+a[1],0)/Math.min(3,wp.length),pct=rate/curW*100;
   let note='';
-  if(dir<0)note=pct<-1?' That is faster than ~1% a week; keep protein high and watch your lifts.':pct<=-.25?' A sustainable fat-loss pace.':pct<=0?' Slow. About 250 kcal/day less would add ~0.5 lb/week.':' Moving the wrong way for your goal.';
+  if(dir<0)note=pct<-1?' That is faster than ~1% a week; keep protein high and watch your lifts.':pct<=-.25?' A sustainable fat-loss pace.':pct<=0?' Slow. Eating about 250 kcal/day less would speed it up by ~0.5 lb/week.':' Moving the wrong way for your goal.';
   else if(dir>0)note=pct>.5?' Faster than ~0.5% a week; some of that may be fat.':pct>=.1?' A good lean-gain pace.':' Flat. About 250 kcal/day more would add ~0.5 lb/week.';
   out.push(`Weight is trending <b>${sgn(kw(rate))} ${u}/week</b> (${sgn(pct)}% of body weight) over the last 4 weeks.${note}`);
  }else if(WTS.length)out.push('Weigh in at least 4 times over two weeks to see your weekly rate. Morning, after the bathroom, is most consistent.');
@@ -900,9 +924,9 @@ function renderInsights(now,x0,exs,dir){
   const tg=Math.round(bw*LB*.8);
   out.push(`Protein averages <b>${Math.round(ap)} g/day ≈ ${perLb.toFixed(2)} g per lb</b> of body weight. Your target is ~0.8 g/lb ≈ ${tg} g${perLb<.72?`, so add about ${Math.round(tg-ap)} g/day.`:'. On target.'}`)}
  // recomp: waist vs weight over the last 8 weeks
- const wm=L.filter(r=>r.kind==='body'&&r.waist_cm!=null&&tOf(r)>=now-56*DAY).map(r=>[tOf(r),r.waist_cm]).sort((a,b)=>a[0]-b[0]);
- if(wm.length>=2&&wm[wm.length-1][0]-wm[0][0]>=14*DAY){const a=wm[0],b=wm[wm.length-1],wa=avgNear(a[0]),wb=avgNear(b[0]);
-  if(wa&&wb){const dw=b[1]-a[1],pct=(wb/wa-1)*100,wks=Math.round((b[0]-a[0])/7/DAY),W=`waist ${sgn(imp()?dw/2.54:dw)} ${uL()}`,P=`weight ${sgn(kw(wb-wa))} ${u} (${sgn(pct)}%)`;
+ const wt=waistTrend(now,56);
+ if(wt){const{dw,wa,wb,wks}=wt;
+  if(wa&&wb){const pct=(wb/wa-1)*100,W=`waist ${sgn(imp()?dw/2.54:dw)} ${uL()}`,P=`weight ${sgn(kw(wb-wa))} ${u} (${sgn(pct)}%)`;
    const dn=dw<=-1,up=dw>=1,flat=Math.abs(pct)<1,cap=t=>t[0].toUpperCase()+t.slice(1);
    out.push(dn&&flat?`<b style="color:var(--good)">Recomp signal:</b> ${W} while ${P} held steady over ${wks} weeks. You’re likely losing fat and keeping or building muscle.`
     :dn&&pct<=-1?`<b>Fat loss confirmed:</b> ${W} and ${P} over ${wks} weeks. The loss is coming off your middle.`
@@ -910,7 +934,7 @@ function renderInsights(now,x0,exs,dir){
     :!dn&&!up&&pct<=-1?`${cap(P)} but waist unchanged over ${wks} weeks. Early losses are often water; keep measuring weekly.`
     :up&&flat?`Waist ${sgn(imp()?dw/2.54:dw)} ${uL()} while weight held steady. Check you measure the same way each time (at the navel, morning, relaxed).`
     :`Waist and weight both steady over ${wks} weeks (${W}, ${P}).`)}}
- else if(WTS.length>=4)out.push('Measure your waist once a week (at the navel, morning, relaxed). With weight, it shows whether you’re losing fat or muscle.');
+ else if(WTS.length>=4)out.push('Measure your waist once a week (at the navel, morning, relaxed). After 4 weeks, together with weight, it shows whether you’re losing fat or muscle.');
  // strength relative to body weight (main lifts, this range)
  const rel=mainLifts().filter(x=>!x.time).map(x=>{const h=liftsOf(x.id).filter(r=>tOf(r)>=x0&&bwAt(tOf(r)));if(h.length<2)return null;const f=r=>best(x,r.sets,bwAt(tOf(r)))/bwAt(tOf(r)),a=f(h[0]),b=f(h[h.length-1]);return a>0?{x,a,b}:null}).filter(Boolean);
  if(rel.length){const m=rel.reduce((s,r)=>s+(r.b/r.a-1),0)/rel.length*100,bst=rel.sort((p,q)=>q.b/q.a-p.b/p.a)[0];
@@ -923,9 +947,8 @@ function renderInsights(now,x0,exs,dir){
  const g4=gymWeek([...Array(28)].map((_,i)=>ymd(new Date(now-i*DAY))));
  if(g4.target)out.push(`Gym days, last 4 weeks: <b>${g4.n}/${g4.target}</b> planned sessions${g4.bonus?` plus ${g4.bonus} bonus`:''}${g4.n>=g4.target*.8?'. Consistent.':'.'}`);
  // lifts: most improved + stalled
- const prog=exs.map(x=>{const h=liftsOf(x.id).filter(r=>tOf(r)>=x0);if(h.length<2)return null;const b=h.map(r=>best(x,r.sets,bwAt(tOf(r))));return{x,h,b,ch:b[0]>0?(b[b.length-1]-b[0])/b[0]:0}}).filter(Boolean);
- const top=prog.filter(p=>p.ch>0).sort((a,b)=>b.ch-a.ch)[0];
- if(top)out.push(`Most improved: <b>${esc(top.x.name)}</b>, ${top.x.time?'longest hold':'est. 1RM'} up ${Math.round(top.ch*100)}% (${fmtBest(top.x,top.b[0])} → ${fmtBest(top.x,top.b[top.b.length-1])}).`);
+ const top=exs.map(x=>({x,g:liftGain(x,liftsOf(x.id).filter(r=>tOf(r)>=x0))})).filter(p=>p.g&&p.g.ch>.005).sort((a,b)=>b.g.ch-a.g.ch)[0];
+ if(top)out.push(`Most improved: <b>${esc(top.x.name)}</b>, ${top.x.time?'longest hold':'est. 1RM'} up ${Math.round(top.g.ch*100)}% (${fmtBest(top.x,top.g.a)} → ${fmtBest(top.x,top.g.z)}).`);
  const stalled=exs.filter(x=>{const h=liftsOf(x.id).filter(r=>tOf(r)>=now-42*DAY);if(h.length<3)return false;const l3=h.slice(-3).map(r=>best(x,r.sets,bwAt(tOf(r))));return Math.max(l3[1],l3[2])<=l3[0]*1.005});
  if(stalled.length>=3)out.push(`<b style="color:var(--warn)">Consider a deload week.</b> ${stalled.length} lifts stalled at once (${stalled.map(x=>esc(x.name)).join(', ')}). That usually means accumulated fatigue: do the same exercises for a week at ~half the sets and ~10% lighter, then resume.`);
  else if(stalled.length)out.push(`No progress in the last 3 sessions: <b>${stalled.map(x=>esc(x.name)).join(', ')}</b>. Try adding 1 rep per set, or the smallest weight jump, next time.`);
@@ -998,6 +1021,9 @@ document.addEventListener('click',async e=>{
  const d=e.target.closest('[data-del]');
  if(d){e.stopPropagation();const rs=d.dataset.del.split(',').map(i=>L.find(r=>r.id===i)).filter(Boolean),un=[];for(const r of rs)un.push(await remove(r));await render();if(TAB==='nutrition')fillNut();
   toast('Deleted.',async()=>{for(const u of un)await u();await render();if(TAB==='nutrition')fillNut()});return}
+ const ms=e.target.closest('[data-miss]');
+ if(ms){const y=prevDay(today()),a=ms.dataset.miss;if(a==='x'){ls('missx',y);renderMiss();return}
+  setDay(y);if(a==='food'){BACK=true;go('nutrition');$('#k').focus()}else scrollTo(0,0);return}
  const day=e.target.closest('li[data-day]');if(day){setDay(day.dataset.day);scrollTo({top:0,behavior:'smooth'});$('#k').focus();return}
  const ro=e.target.closest('[data-ro]');if(ro){const[r,i]=ro.dataset.ro.split(':');RO[r]=RO[r]===+i?-1:+i;renderRoutines();return}
  const tg=e.target.closest('[data-sw]');
@@ -1015,7 +1041,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.tagName!=='
 $$('section').forEach(s=>s.addEventListener('input',()=>{const h=s.querySelector('.hint');if(h)h.textContent=''}));
 
 // date
-function setDay(d){D=d&&d<=today()?d:today();Dpin=D!==today();$('#day').value=D;$('#day').max=today();$('#dlab').textContent=Dpin?fdate(D):'Today';$('#dchip').classList.toggle('warn',Dpin);fillNut();renderStretch();OPEN=null;renderWorkout();renderToday();if($('#cwarn'))cardioWarn()}
+function setDay(d){BACK=false;D=d&&d<=today()?d:today();Dpin=D!==today();$('#day').value=D;$('#day').max=today();$('#dlab').textContent=Dpin?fdate(D):'Today';$('#dchip').classList.toggle('warn',Dpin);fillNut();renderStretch();OPEN=null;renderWorkout();renderToday();if($('#cwarn'))cardioWarn()}
 $('#day').onchange=e=>setDay(e.target.value);
 $('#day').onclick=e=>{try{e.target.showPicker()}catch(_){}};
 const onDay=()=>Dpin?` for <b>${fdate(D)}</b>`:'';
@@ -1040,9 +1066,10 @@ $('#saveN').onclick=async()=>{
  if(k==null||k<=0)return $('#hn').textContent='Enter calories.';
  if([p,c,f].some(x=>x!=null&&x<0))return $('#hn').textContent='Macros can’t be negative.';
  const rec=await addRec({kind:'nutrition',date:D,kcal:k,protein_g:p??undefined,carbs_g:c??undefined,fat_g:f??undefined});
- document.activeElement.blur();await render();fillNut();
- if(p!=null&&c!=null&&f!=null){const est=4*p+4*c+9*f,gap=Math.abs(est-k)/k;if(gap>.12)$('#hn').textContent=`Macros add up to ~${Math.round(est)} kcal (${Math.round(gap*100)}% off). Check for a typo.`}
- toast(`Saved ${fdate(D).toLowerCase()} · ${Math.round(k)} kcal`,undoSave(rec))};
+ document.activeElement.blur();await render();fillNut();const sd=D;let odd=false;
+ if(p!=null&&c!=null&&f!=null){const est=4*p+4*c+9*f,gap=Math.abs(est-k)/k;if(gap>.12)odd=true,$('#hn').textContent=`Macros add up to ~${Math.round(est)} kcal (${Math.round(gap*100)}% off). Check for a typo.`}
+ if(BACK&&!odd){setDay(today());go('today')}
+ toast(`Saved ${fdate(sd).toLowerCase()} · ${Math.round(k)} kcal`,undoSave(rec))};
 
 $('#copyN').onclick=()=>{const r=NUT[prevDay(D)];if(!r)return;[['#k','kcal'],['#p','protein_g'],['#c','carbs_g'],['#f','fat_g']].forEach(([e,k])=>$(e).value=r[k]!=null?r[k]:'');$('#copyN').hidden=true;$('#saveN').focus()};
 
