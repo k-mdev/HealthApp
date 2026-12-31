@@ -89,12 +89,13 @@ details ol{margin:4px 0 6px;padding-left:22px}details li{display:list-item;borde
 .pri{font-size:11px;font-weight:700;color:var(--acc);border:1px solid var(--acc);border-radius:6px;padding:0 5px;margin-left:4px;vertical-align:1px;text-transform:uppercase;letter-spacing:.03em}
 .rt{list-style:none;padding:0!important;margin:4px 0 8px!important;counter-reset:rt}
 .rt li{display:block!important;padding:0!important;border-top:1px solid var(--line)!important}
-.rtn{flex:1;display:flex;align-items:center;gap:6px;text-align:left;font:inherit;font-size:15px;color:var(--fg);background:none;border:0;padding:10px 0;min-width:0}
+.rtn{flex:1;width:100%;display:flex;align-items:center;gap:6px;text-align:left;font:inherit;font-size:15px;color:var(--fg);background:none;border:0;padding:10px 0;min-width:0}
 .rtn span{flex:1}.rtn small{color:var(--mut);font-size:13px}.rtn i{font-style:normal;color:var(--mut);font-size:12px;transition:transform .15s}
 .rtn[aria-expanded=true] i{transform:rotate(90deg)}
 .rtp{display:flex;gap:12px;align-items:flex-start;padding:2px 0 12px}
 .rtp svg{flex:none;width:120px;height:66px;background:var(--bg);border-radius:10px;color:var(--fg)}
 .rtp ul{margin:0;padding-left:16px;font-size:13.5px;color:var(--mut)}.rtp ul li{display:list-item!important;border:0!important;padding:1px 0!important}
+.rtm{margin:0 0 4px;font-size:13.5px;line-height:1.35}
 .rtp a{display:inline-block;margin-top:6px;color:var(--acc);font-weight:600;font-size:14px;text-decoration:none}
 .ts{margin:18px 0 0;border-top:1px solid var(--line)}.ts>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;font-size:18px;font-weight:700;color:var(--fg);padding:12px 0 2px}
 .ts>summary::-webkit-details-marker{display:none}.ts>summary::after{content:'▾';color:var(--mut);font-size:15px;transition:transform .15s}.ts:not([open])>summary::after{transform:rotate(-90deg)}
@@ -159,7 +160,7 @@ nav button{font-size:10.5px}
 <section id="today">
 <div class="mini">
 <button class="tog" data-sw="morning_done"><span class="ck">✓</span><span><b>AM mobility</b><small>~10 min</small></span><span class="sk"></span></button>
-<button class="tog" data-sw="night_done"><span class="ck">✓</span><span><b>PM stretch</b><small>~12 min</small></span><span class="sk"></span></button></div>
+<button class="tog" data-sw="night_done"><span class="ck">✓</span><span><b>PM stretch</b><small>~8 min</small></span><span class="sk"></span></button></div>
 <div class="qrow"><div><label for="qw" id="qwl">Weight</label><input id="qw" inputmode="decimal" enterkeyhint="done" autocomplete="off"></div><button class="go" id="qwS" data-enter>Save</button></div>
 <div id="todayW" style="margin-top:18px"></div>
 <h3>This week</h3><div class="sgrid" id="tgrid"></div>
@@ -220,11 +221,12 @@ nav button{font-size:10.5px}
 <button class="tog" data-sw="morning_done"><span class="ck">✓</span><span><b>Morning</b><small>Dynamic · ~10 min</small></span><span class="sk"></span></button>
 <details id="rdam"><summary>Show morning routine · tap a step for a picture</summary><ol class="rt" id="rtam"></ol>
 <div class="sub" style="margin:0 0 6px">Easy → hard, floor → standing. Sore wrists: crawl on fists. Leg-day mornings: keep the lizard crawl slow and shallow. Progress by slowing down first, then build to 2×30–40 sec or add 3-sec pauses.</div></details>
-<button class="tog" data-sw="night_done"><span class="ck">✓</span><span><b>Night</b><small>Static · ~12 min</small></span><span class="sk"></span></button>
-<details id="rdpm"><summary>Show night routine · tap a step for a picture</summary><ol class="rt" id="rtpm"></ol></details>
+<button class="tog" data-sw="night_done"><span class="ck">✓</span><span><b>Night</b><small>Static · ~8 min</small></span><span class="sk"></span></button>
+<details id="rdpm"><summary>Show night routine · tap a step for a picture</summary><ol class="rt" id="rtpm"></ol>
+<div class="sub" style="margin:0 0 6px">The 5 required stretches, 5 nights a week = at least 5 min a week per area. Missed a night? Do 2 rounds next time. <a href="https://www.youtube.com/watch?v=QaKuVOhikaY" target="_blank" rel="noopener" style="color:var(--acc);font-weight:600">▶ The 5-stretch video</a></div></details>
 <h3>Last 7 days <span style="font-weight:400">(tap a dot to fix a day)</span></h3><div class="sgrid" id="sgrid"></div>
 <div class="cards" id="scards"></div>
-<div class="card" style="margin-top:14px"><small style="font-size:14px;line-height:1.45">Intensity ~6/10, never pain; breathe slowly.<br>Short on time? Do the <span class="pri" style="margin:0">priority</span> items only. That still counts as done.</small></div>
+<div class="card" style="margin-top:14px"><small style="font-size:14px;line-height:1.45">Intensity ~6/10, never pain; breathe slowly.<br>Short on time at night? Do the <span class="pri" style="margin:0">required</span> five only. That still counts as done.</small></div>
 </section>
 
 <section id="trends">
@@ -513,14 +515,14 @@ const RT={am:[
  {n:'Inchworms',d:'5 reps',o:1,q:'inchworm exercise',c:['Hinge and walk the hands out to a plank','Keep legs as straight as is comfortable','Walk the feet back toward the hands'],f:'L34,61 40,44 62,24 84,61;H37,48;A28,56 10,56'},
  {n:'Deep Squat Hold',d:'30–60 sec',q:'deep squat hold mobility',c:['Heels down (a plate under them is fine)','Chest up, elbows push knees out','Relax and breathe; shift side to side'],f:'L56,61 64,46 44,52 52,30;L52,32 66,36 64,30;H55,23;A30,48 30,58'},
  {n:'Shoulder CARs',d:'5 per arm',o:1,q:'shoulder CARs',c:['Stand tall, brace your core lightly','Slowest, biggest circle the arm can make','Ribs stay down: no leaning'],f:'L56,61 60,38 64,61;L60,38 60,18;L60,18 54,36;X60,18 70,4;H60,11;C60,18,15'}],
-pm:[
- {n:'Doorway Pec Stretch',d:'30 sec',q:'doorway pec stretch',c:['Forearm on the frame, elbow at shoulder height','Step through until you feel the chest open','No pinching at the front of the shoulder'],f:'P40,4 40,61;L60,61 62,38 68,61;L62,38 58,18;X58,18 44,18 44,6;H57,11;A68,26 80,26'},
- {n:'Half-Kneeling Hip Flexor',d:'2×40 sec per side',p:1,q:'half kneeling hip flexor stretch',c:['Tuck the pelvis under first','Squeeze the back-leg glute','Then shift forward slightly; torso stays tall'],f:'L30,61 36,44 56,46;X56,46 66,61 86,61;L56,46 54,22;L54,24 62,36 58,44;H54,15;A66,32 54,32'},
- {n:'90/90 Hip',d:'2×40 sec per side',p:1,q:'90 90 hip stretch',c:['Both knees bent to 90°','Sit tall, then hinge forward over the front shin','Switch sides without using your hands if you can'],f:'L36,60 56,58 76,60 80,48;X36,60 52,62;L56,58 44,36;L44,38 36,58;H40,30;A30,24 22,34'},
- {n:'Supine Hamstring (strap)',d:'2×40 sec per side',p:1,q:'supine hamstring stretch strap',c:['Lie flat, strap around the foot','Keep the knee mostly straight','Other leg stays long on the floor'],f:'L24,58 52,58 92,60;X52,58 60,14;L26,57 36,42;P36,42 60,14;H16,56'},
- {n:'Figure-4 Glute',d:'45 sec per side',q:'figure 4 glute stretch supine',c:['Ankle crossed over the opposite knee','Pull the bottom thigh toward the chest','Press the top knee gently away'],f:'L24,58 52,58 62,36 80,46;X52,58 70,50 62,36;L26,57 54,44;H16,56'},
- {n:'Thread-the-Needle Hold',d:'30 sec per side',q:'thread the needle stretch',c:['From all fours, slide one arm under your body','Rest the shoulder and side of head down','Hips stay over the knees'],f:'L70,40 70,61 88,61;L70,40 38,54;X38,55 10,60;L44,52 52,61;H30,57'},
- {n:'Child’s Pose + Side Reach',d:'30 sec per side',q:'childs pose side stretch',c:['Sit hips back onto heels','Walk both hands to one side','Breathe into the opposite ribs'],f:'L86,61 62,61 78,50 46,54;X46,54 16,58;H40,58;A20,46 10,40'}]};
+pm:[ // required five (p:1): 60+ sec per area per night, so 5 nights = 5+ min a week each. m = what it targets
+ {n:'Chest Stretch (doorway)',d:'2×30 sec',p:1,m:'Chest and front of the shoulders. Undoes desk posture and bench pressing.',q:'doorway chest stretch',c:['Forearms on the frame, elbows at shoulder height','Step through until the chest opens; ribs stay down','Easier: wide grip on a broomstick, raise it overhead','Back off if the front of the shoulder pinches'],f:'P40,4 40,61;L60,61 62,38 68,61;L62,38 58,18;X58,18 44,18 44,6;H57,11;A68,26 80,26'},
+ {n:'Lat Stretch (kneeling)',d:'2×30 sec',p:1,m:'Lats and sides of the upper back. Frees up overhead reach for presses and pull-ups.',q:'kneeling lat stretch bench',c:['Kneel facing a chair or bed, hands or elbows on it','Sit hips back and let the chest sink toward the floor','Ribs tucked: don’t just arch the low back','One side tighter? Lean the hips away from it'],f:'P10,61 10,38 30,38 30,61;L104,61 82,61 86,40;X86,40 52,42 24,35;H42,46;A62,22 62,34'},
+ {n:'Hip Flexor (half-kneeling)',d:'60 sec per side',p:1,m:'Front of the hip on the back leg. Counters sitting, cycling and running.',q:'half kneeling hip flexor stretch',c:['Tuck the pelvis and squeeze the back-leg glute first','Then shift forward slightly; ribs down, torso tall','For more pull, reach the back-leg arm up and slightly over','If the low back pinches, ease off and re-tuck'],f:'L26,61 30,42 54,42 54,20;X54,42 66,61 88,61;L54,22 46,2;H60,13;A78,36 64,36'},
+ {n:'Pancake',d:'2×45 sec',p:1,m:'Hamstrings and inner thighs, both legs at once.',q:'pancake stretch beginner',c:['Sit on a cushion or block; go higher if you’re tight','Legs wide, kneecaps pointing at the ceiling','Hinge from the hips with a long back, hands walking forward','Soft knees are fine. Sink lower as you loosen up'],f:'P48,61 48,53 72,53 72,61;X12,60 60,48 108,60;L60,48 60,27;L60,29 50,42 46,57;L60,29 70,42 74,57;H60,19;A88,22 88,36'},
+ {n:'Figure-4',d:'60 sec per side',p:1,m:'Glutes and the deep hip rotators, on the crossed leg.',q:'figure 4 stretch lying on back',c:['On your back, ankle crossed above the other knee','Pull the bottom thigh toward your chest','Tailbone stays down; keep the crossed foot flexed','Easier: do it seated in a chair, hand supporting the knee'],f:'L24,58 54,58 66,34 90,40;X54,58 78,52 64,38;L26,57 46,50 60,46;H15,56;A62,22 46,22'},
+ {n:'90/90 Hip',d:'30 sec per side',o:1,m:'Inward hip rotation on the back leg, the one thing Figure-4 misses.',q:'90 90 hip stretch',c:['Both knees bent to 90°','Sit tall, then hinge forward over the front shin','Switch sides without using your hands if you can'],f:'L36,60 56,58 76,60 80,48;X36,60 52,62;L56,58 44,36;L44,38 36,58;H40,30;A30,24 22,34'},
+ {n:'Thread-the-Needle Hold',d:'30 sec per side',o:1,m:'Upper-back rotation, which the other stretches don’t cover.',q:'thread the needle stretch',c:['From all fours, slide one arm under your body','Rest the shoulder and side of head down','Hips stay over the knees'],f:'L70,40 70,61 88,61;L70,40 38,54;X38,55 10,60;L44,52 52,61;H30,57'}]};
 function fig(s){let g='<line x1="4" x2="116" y1="62" y2="62" stroke="var(--line)" stroke-width="2"/>';
  for(const c of s.split(';')){const t=c[0],v=c.slice(1);
   if(t==='H'){const[x,y]=v.split(',');g+=`<circle cx="${x}" cy="${y}" r="5.5" fill="currentColor"/>`;continue}
@@ -532,7 +534,7 @@ function fig(s){let g='<line x1="4" x2="116" y1="62" y2="62" stroke="var(--line)
  return `<svg viewBox="0 0 120 66" aria-hidden="true">${g}</svg>`}
 let RO={am:-1,pm:-1};
 function renderRoutines(){for(const r of['am','pm'])
- $('#rt'+r).innerHTML=RT[r].map((x,i)=>`<li><button class="rtn" data-ro="${r}:${i}" aria-expanded="${RO[r]===i}"><span>${esc(x.n)} <small>– ${esc(x.d)}</small>${x.p?'<span class="pri">priority</span>':''}${x.o?' <small>(optional)</small>':''}</span><i>▶</i></button>${RO[r]===i?`<div class="rtp">${fig(x.f)}<div><ul>${x.c.map(c=>`<li>${esc(c)}</li>`).join('')}</ul><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(x.q)}" target="_blank" rel="noopener">▶ Watch a demo</a></div></div>`:''}</li>`).join('')}
+ $('#rt'+r).innerHTML=RT[r].map((x,i)=>`<li><button class="rtn" data-ro="${r}:${i}" aria-expanded="${RO[r]===i}"><span>${esc(x.n)} <small>– ${esc(x.d)}</small>${x.p?'<span class="pri">required</span>':''}${x.o?' <small>(optional)</small>':''}</span><i>▶</i></button>${RO[r]===i?`<div class="rtp">${fig(x.f)}<div>${x.m?`<p class="rtm">${esc(x.m)}</p>`:''}<ul>${x.c.map(c=>`<li>${esc(c)}</li>`).join('')}</ul><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(x.q)}" target="_blank" rel="noopener">▶ Watch a demo</a></div></div>`:''}</li>`).join('')}
 async function setStretch(d,k,v){const cur=STR[d]||{};await addRec({kind:'stretch',date:d,morning_done:k==='morning_done'?v:!!cur.morning_done,night_done:k==='night_done'?v:!!cur.night_done});await render();
  if(v){const both=sDone(d,'morning_done')&&sDone(d,'night_done');toast(`${k==='morning_done'?'Morning':'Night'} stretch done${d!==today()?' for '+fdate(d):''}${both?' · both done!':''}`)}}
 
