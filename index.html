@@ -162,7 +162,7 @@ nav button{font-size:10.5px}
 <div class="card miss" id="miss" hidden></div>
 <div class="mini">
 <button class="tog" data-sw="morning_done"><span class="ck">✓</span><span><b>AM mobility</b><small>~10 min</small></span><span class="sk"></span></button>
-<button class="tog" data-sw="night_done"><span class="ck">✓</span><span><b>PM stretch</b><small>~9 min</small></span><span class="sk"></span></button></div>
+<button class="tog" data-sw="night_done"><span class="ck">✓</span><span><b>PM stretch</b><small>~11 min</small></span><span class="sk"></span></button></div>
 <div class="qrow"><div><label for="qw" id="qwl">Weight</label><input id="qw" inputmode="decimal" enterkeyhint="done" autocomplete="off"></div><button class="go" id="qwS" data-enter>Save</button></div>
 <div id="todayW" style="margin-top:18px"></div>
 <h3>This week</h3><div class="sgrid" id="tgrid"></div>
@@ -223,12 +223,12 @@ nav button{font-size:10.5px}
 <button class="tog" data-sw="morning_done"><span class="ck">✓</span><span><b>Morning</b><small>Dynamic · ~10 min</small></span><span class="sk"></span></button>
 <details id="rdam"><summary>Show morning routine · tap a step for a picture</summary><ol class="rt" id="rtam"></ol>
 <div class="sub" style="margin:0 0 6px">Easy → hard, floor → standing. Sore wrists: crawl on fists. Leg-day mornings: keep the lizard crawl slow and shallow. Progress by slowing down first, then build to 2×30–40 sec or add 3-sec pauses.</div></details>
-<button class="tog" data-sw="night_done"><span class="ck">✓</span><span><b>Night</b><small>Static · ~9 min</small></span><span class="sk"></span></button>
+<button class="tog" data-sw="night_done"><span class="ck">✓</span><span><b>Night</b><small>Static · ~11 min</small></span><span class="sk"></span></button>
 <details id="rdpm"><summary>Show night routine · tap a step for a picture</summary><ol class="rt" id="rtpm"></ol>
-<div class="sub" style="margin:0 0 6px">The 5 required stretches, 5 nights a week = at least 5 min a week per area. Missed a night? Do 2 rounds next time. <a href="https://www.youtube.com/watch?v=QaKuVOhikaY" target="_blank" rel="noopener" style="color:var(--acc);font-weight:600">▶ The 5-stretch video</a></div></details>
+<div class="sub" style="margin:0 0 6px">The 6 required stretches, 5 nights a week = at least 5 min a week per area. Missed a night? Do 2 rounds next time. <a href="https://www.youtube.com/watch?v=QaKuVOhikaY" target="_blank" rel="noopener" style="color:var(--acc);font-weight:600">▶ The 5-stretch video</a></div></details>
 <h3>Last 7 days <span style="font-weight:400">(tap a dot to fix a day)</span></h3><div class="sgrid" id="sgrid"></div>
 <div class="cards" id="scards"></div>
-<div class="card" style="margin-top:14px"><small style="font-size:14px;line-height:1.45">Intensity ~6/10, never pain; breathe slowly.<br>Short on time at night? Do the <span class="pri" style="margin:0">required</span> five only. That still counts as done.</small></div>
+<div class="card" style="margin-top:14px"><small style="font-size:14px;line-height:1.45">Intensity ~6/10, never pain; breathe slowly.<br>Short on time at night? Do the <span class="pri" style="margin:0">required</span> six only. That still counts as done.</small></div>
 </section>
 
 <section id="trends">
@@ -517,8 +517,9 @@ const RT={am:[
  {n:'Inchworms',d:'5 reps',o:1,q:'inchworm exercise',c:['Hinge and walk the hands out to a plank','Keep legs as straight as is comfortable','Walk the feet back toward the hands'],f:'L34,61 40,44 62,24 84,61;H37,48;A28,56 10,56'},
  {n:'Deep Squat Hold',d:'30–60 sec',q:'deep squat hold mobility',c:['Heels down (a plate under them is fine)','Chest up, elbows push knees out','Relax and breathe; shift side to side'],f:'L56,61 64,46 44,52 52,30;L52,32 66,36 64,30;H55,23;A30,48 30,58'},
  {n:'Shoulder CARs',d:'5 per arm',o:1,q:'shoulder CARs',c:['Stand tall, brace your core lightly','Slowest, biggest circle the arm can make','Ribs stay down: no leaning'],f:'L56,61 60,38 64,61;L60,38 60,18;L60,18 54,36;X60,18 70,4;H60,11;C60,18,15'}],
-pm:[ // required five (p:1): 60+ sec per area per night, so 5 nights = 5+ min a week each. m = what it targets
+pm:[ // required (p:1): 60+ sec per area per night, so 5 nights = 5+ min a week each. m = what it targets
  {n:'Chest Stretch (doorway)',d:'2×30 sec',p:1,m:'Chest and front of the shoulders. Undoes desk posture and bench pressing.',q:'doorway chest stretch',c:['Forearms on the frame, elbows at shoulder height','Step through until the chest opens; ribs stay down','Easier: wide grip on a broomstick, raise it overhead','Back off if the front of the shoulder pinches'],f:'P40,4 40,61;L60,61 62,38 68,61;L62,38 58,18;X58,18 44,18 44,6;H57,11;A68,26 80,26'},
+ {n:'Calf Stretch (wall)',d:'60 sec per side',p:1,m:'Calves and Achilles on the back leg. Helps with running and squat depth.',q:'wall calf stretch straight and bent knee',c:['Hands on the wall, one foot back, toes pointing forward','First 30 sec: back knee straight, heel pressed down','Last 30 sec: bend the back knee, heel still down (lower calf)','Lean in from the ankle; don’t let the arch collapse'],f:'P20,4 20,61;L22,28 44,26 58,40;L58,40 42,46 44,61 37,61;X58,40 86,60;L86,61 78,61;H44,16;A98,42 98,56'},
  {n:'Dead Hang',d:'2×20–30 sec, needs a bar',m:'Lats, shoulders and grip. A loaded stretch that also counts toward your lat time.',q:'dead hang form',c:['Hands shoulder-width, arms straight, ribs down','Relax and breathe; let the shoulders rise toward the ears','Too hard? Keep your toes on a box or the floor','Build to 60 sec. Stop if a shoulder pinches or tingles'],f:'P34,5 86,5;X52,6 55,25;X68,6 65,25;L55,25 65,25;L60,25 60,42;L57,57 60,42 63,57;H60,16;A88,26 88,40'},
  {n:'Lat Stretch (kneeling)',d:'2×30 sec',p:1,m:'Lats and sides of the upper back. Frees up overhead reach for presses and pull-ups.',q:'kneeling lat stretch bench',c:['Kneel facing a chair or bed, hands or elbows on it','Sit hips back and let the chest sink toward the floor','Ribs tucked: don’t just arch the low back','One side tighter? Lean the hips away from it'],f:'P10,61 10,38 30,38 30,61;L104,61 82,61 86,40;X86,40 52,42 24,35;H42,46;A62,22 62,34'},
  {n:'Hip Flexor (half-kneeling)',d:'60 sec per side',p:1,m:'Front of the hip on the back leg. Counters sitting, cycling and running.',q:'half kneeling hip flexor stretch',c:['Tuck the pelvis and squeeze the back-leg glute first','Then shift forward slightly; ribs down, torso tall','For more pull, reach the back-leg arm up and slightly over','If the low back pinches, ease off and re-tuck'],f:'L26,61 30,42 54,42 54,20;X54,42 66,61 88,61;L54,22 46,2;H60,13;A78,36 64,36'},
